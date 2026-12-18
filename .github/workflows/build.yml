@@ -31,6 +31,10 @@ jobs:
             echo '```text' >> "$GITHUB_STEP_SUMMARY"
             tail -n 100 build.log >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^\[ERROR\]|^\[FATAL\]|^\[WARNING\]' build.log | tail -n 20 | while IFS= read -r line; do
+              escaped=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g; s/\n/%0A/g; s/::/%3A%3A/g')
+              echo "::error title=Maven build::${escaped}"
+            done
           fi
           exit "$status"
       - name: Upload build log on failure
