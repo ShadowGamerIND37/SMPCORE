@@ -5,4 +5,12 @@ author: Ametiszt
 website: smpcore.com
 api-version: '1.21'
 commands:
-  smpcore: {}
+  smpcore:
+    description: View SMPCore help or reload the plugin configuration.
+    usage: /smpcore [reload]
+    permission: smpcore.admin
+    permission-message: "§cYou don't have permission to use this command."
+permissions:
+  smpcore.admin:
+    description: Allows use of SMPCore administrative commands.
+    default: op
