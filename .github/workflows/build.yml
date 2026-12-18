@@ -22,7 +22,15 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Build shaded plugin JAR
-        run: mvn --batch-mode --no-transfer-progress clean package
+        run: set -o pipefail; mvn --batch-mode --no-transfer-progress clean package 2>&1 | tee build.log
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMPCore-build-log-${{ github.sha }}
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
