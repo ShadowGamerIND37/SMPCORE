@@ -1,0 +1,38 @@
+# =========================== SMP CORE ===========================
+#  ░██████╗███╗░░░███╗██████╗░   ░█████╗░░█████╗░██████╗░███████╗
+#  ██╔════╝████╗░████║██╔══██╗   ██╔══██╗██╔══██╗██╔══██╗██╔════╝
+#  ╚█████╗░██╔████╔██║██████╔╝   ██║░░╚═╝██║░░██║██████╔╝█████╗░░
+#  ░╚═══██╗██║╚██╔╝██║██╔═══╝░   ██║░░██╗██║░░██║██╔══██╗██╔══╝░░
+#  ██████╔╝██║░╚═╝░██║██║░░░░░   ╚█████╔╝╚█████╔╝██║░░██║███████╗
+#  ╚═════╝░╚═╝░░░░░╚═╝╚═╝░░░░░   ░╚════╝░░╚════╝░╚═╝░░╚═╝╚══════╝
+# Plugin made by Ametiszt
+#
+# Discord server:
+#  https://discord.gg/yTYpGAuCTt
+# Website:
+#  https://smpcore.com/
+# ================================================================
+
+
+# ----------- MESSAGES -----------
+
+# %prefix% will be replaced to:
+prefix: "§csᴍᴘᴄᴏʀᴇ 🗡 "
+
+messages:
+  # - PLUGIN MESSAGES -
+  reload: "%prefix%§7Plugin successfully reloaded!"
+  no-permission: "%prefix%§7You don't have permission."
+
+  nether-disabled: "%prefix%§7You can't enter the nether dimension yet."
+  end-disabled: "%prefix%§7You can't enter the end dimension yet."
+  # ----------------------------------------------------------------------------------------------------------
+
+  # - ONE MACE -
+  # %player% = The player who crafted the mace
+  title: "§c§lMace Crafted"
+  subtitle: "§7%player% crafted the Mace"
+  crafted: "%prefix%§7The only mace has been crafted by %player%"
+
+  already-crafted: "%prefix%§7The only mace has already been crafted."
+  # ----------------------------------------------------------------------------------------------------------

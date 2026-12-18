@@ -1,0 +1,183 @@
+# =========================== SMP CORE ===========================
+#  ░██████╗███╗░░░███╗██████╗░   ░█████╗░░█████╗░██████╗░███████╗
+#  ██╔════╝████╗░████║██╔══██╗   ██╔══██╗██╔══██╗██╔══██╗██╔════╝
+#  ╚█████╗░██╔████╔██║██████╔╝   ██║░░╚═╝██║░░██║██████╔╝█████╗░░
+#  ░╚═══██╗██║╚██╔╝██║██╔═══╝░   ██║░░██╗██║░░██║██╔══██╗██╔══╝░░
+#  ██████╔╝██║░╚═╝░██║██║░░░░░   ╚█████╔╝╚█████╔╝██║░░██║███████╗
+#  ╚═════╝░╚═╝░░░░░╚═╝╚═╝░░░░░   ░╚════╝░░╚════╝░╚═╝░░╚═╝╚══════╝
+# Plugin made by Ametiszt
+#
+# Discord server:
+#  https://discord.gg/yTYpGAuCTt
+# Website:
+#  https://smpcore.com/
+# ================================================================
+
+
+# ------------------- GLOBAL SETTINGS -------------------
+#  Enable or disable global gameplay features that affect
+#  the entire server.
+# -------------------------------------------------------
+settings:
+  # If set to true, players can't enter the end dimension.
+  disable-end: false
+  end-name: "world_the_end"
+  # If set to true, players can't enter the nether dimension.
+  disable-nether: false
+  nether-name: "world_nether"
+
+  # If set to true, only one mace can be crafted on the server.
+  one-mace:
+    enable: false
+    craft-sound: UI_TOAST_CHALLENGE_COMPLETE
+    crafted: false
+
+  # If set to true, enabled restrictions will be disabled in creative mode
+  bypass-restrictions-in-creative-mode: true
+
+
+
+# ------------------- WORLD EXPLOSIONS -------------------
+#  Configure explosion behavior separately for each world!
+#  When set to true, the explosion will be canceled and
+#  the explosive item will be dropped.
+# --------------------------------------------------------
+worlds:
+  # overworld
+  world:
+    disable-end-crystals: false       # Disable crystal explosions
+    disable-respawn-anchors: false    # Disable anchor explosions
+    disable-bed-explosions: false     # Disable bed explosions
+    disable-tnt-carts: false          # Disable cart explosions
+  # nether
+  world_nether:
+    disable-end-crystals: false
+    disable-respawn-anchors: false
+    disable-bed-explosions: false
+    disable-tnt-carts: false
+  # end
+  world_the_end:
+    disable-end-crystals: false
+    disable-respawn-anchors: false
+    disable-bed-explosions: false
+    disable-tnt-carts: false
+
+  # Add more worlds below
+  # REQUIRED FORMAT:
+  # <world_name>:
+  #   disable-end-crystals: true/false
+  #   disable-respawn-anchors: true/false
+  #   disable-bed-explosions: true/false
+  #   disable-tnt-carts: true/false
+
+
+# ---------------- ENCHANTMENT CONFIGURATION ----------------
+#  Disable enchants and configure enchant level restrictions.
+# -----------------------------------------------------------
+enchants:
+  # Disable specific enchantments.
+  # When set to true, the listed enchantments cannot be
+  # obtained through anvils and enchanting tables
+
+  # If a disabled enchantment is acquired by any other method
+  # (commands, plugins, creative mode, etc.),
+  # it will be automatically removed from the item.
+  disabled-enchants:
+    # Set to true to disable the enchantments below
+    enable: false
+    enchants:
+      - BINDING_CURSE
+      - THORNS
+      - BANE_OF_ARTHROPODS
+      # Add more enchants here
+      # REQUIRED FORMAT: - <ENCHANT_NAME>
+
+  # Set the maximum allowed level for specific enchantments.
+  enchant-level-limits:
+    # Set to true in order to enforce level limits
+    enable: false
+    limits:
+      PROTECTION: 3
+      SHARPNESS: 4
+      # Add more enchants here
+      # REQUIRED FORMAT: <ENCHANT_NAME>: <max-level>
+
+# -------------------- ITEM CONFIGURATION --------------------
+#  Disable items and configure max item amounts.
+# ------------------------------------------------------------
+items:
+  disabled-items:
+    # Enable / Disable the item disable system.
+    enable: false
+    # Listed items will be completely disabled.
+    # Players cannot use or keep these items.
+
+    # If a player somehow obtains a disabled item
+    # (commands, plugins, creative mode, etc.),
+    # it will automatically be removed when detected by the system.
+    items:
+      - NETHERITE_HELMET
+      - NETHERITE_CHESTPLATE
+      - NETHERITE_LEGGINGS
+      - NETHERITE_BOOTS
+      - TOTEM_OF_UNDYING
+      # Add more items here
+      # REQUIRED FORMAT: - <ITEM_NAME>
+  item-amount-limits:
+    # Enable / Disable the item amount limit system.
+    enable: false
+    # Set the maximum amount of specific items a player can have in their inventory.
+    limits:
+      ENDER_PEARL: 8
+      COBWEB: 128
+      EXPERIENCE_BOTTLE: 192
+      # Add more items here
+      # REQUIRED FORMAT: <ITEM_NAME>: <max-amount>
+
+potions:
+  disabled-potions:
+    # Enable / Disable the potion type disable system.
+    enable: false
+    potions:
+      - POISON
+      - STRONG_POISON
+      - LONG_POISON
+      # Add more potions here
+      # REQUIRED FORMAT: - <POTION_TYPE>
+      # If you want to completely disable a type of potion, then you have to specify all variants (e.g. STRENGTH, STRONG_STRENGTH, LONG_STRENGTH)
+  potion-amount-limits:
+    # Enable / Disable the potion type amount limit system.
+    enable: false
+    limits:
+      TURTLE_MASTER: 2
+      STRONG_TURTLE_MASTER: 2
+      LONG_TURTLE_MASTER: 2
+      # Add more potions here
+      # REQUIRED FORMAT: <POTION_TYPE>: <max-amount>
+      # If you want to completely disable a type of potion, then you have to specify all variants (e.g. STRENGTH, STRONG_STRENGTH, LONG_STRENGTH)
+
+
+# -------------------- CRAFTING RECIPES ----------------------
+#  Crafting recipes for easy gap, enchanted golden apple etc.
+# ------------------------------------------------------------
+crafting:
+  # Enable / Disable all custom crafting recipes
+  enable: false
+
+  enchanted-golden-apple: false
+  # Recipe:
+  # |G|G|G|
+  # |G|A|G|  G = Gold Block
+  # |G|G|G|  A = Apple
+
+  easy-golden-apple: false
+  # Recipe:
+  # | |G| |
+  # |G|A|G|  G = Gold Ingot
+  # | |G| |  A = Apple
+
+  easy-anvil: false
+  # Recipe:
+  # |I|I|I|
+  # | |B| |  I = Iron Ingot
+  # |I|I|I|  B = Iron Block

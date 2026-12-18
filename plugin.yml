@@ -1,0 +1,8 @@
+name: SMPCore
+version: '1.4.1'
+main: ametiszt.smpCore.SMPCore
+author: Ametiszt
+website: smpcore.com
+api-version: '1.21'
+commands:
+  smpcore: {}

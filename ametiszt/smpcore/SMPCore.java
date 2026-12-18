@@ -1,0 +1,57 @@
+package ametiszt.smpCore;
+
+import ametiszt.smpCore.Commands.SMPCoreCommand;
+import ametiszt.smpCore.Listeners.CraftItemListener;
+import ametiszt.smpCore.Listeners.EnchantItemListener;
+import ametiszt.smpCore.Listeners.EntityPickupListener;
+import ametiszt.smpCore.Listeners.EntityResurrectListener;
+import ametiszt.smpCore.Listeners.ExplosionListener;
+import ametiszt.smpCore.Listeners.InventoryClickListener;
+import ametiszt.smpCore.Listeners.PlayerChangedWorldListener;
+import ametiszt.smpCore.Listeners.PlayerInteractListener;
+import ametiszt.smpCore.Listeners.PrepareAnvilListener;
+import ametiszt.smpCore.Utils.Messages;
+import ametiszt.smpCore.Utils.Utils;
+import ametiszt.smpcore.libs.bstats.bukkit.Metrics;
+import java.util.Set;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class SMPCore extends JavaPlugin {
+   private static JavaPlugin plugin;
+
+   public void onEnable() {
+      int pluginId = 29582;
+      new Metrics(this, pluginId);
+      plugin = this;
+
+      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener())) {
+         Bukkit.getServer().getPluginManager().registerEvents(listener, this);
+      }
+
+      this.saveDefaultConfig();
+      Messages.loadMessages();
+      Utils.loadEnchantLimits();
+      Utils.loadDisabledEnchants();
+      Utils.loadItemLimits();
+      Utils.loadDisabledItems();
+      Utils.loadCraftingRecipes();
+      Utils.loadDisabledPotions();
+      Utils.loadPotionLimits();
+      PluginCommand pvpControl = this.getCommand("smpcore");
+      if (pvpControl != null) {
+         pvpControl.setExecutor(new SMPCoreCommand());
+         pvpControl.setTabCompleter(new SMPCoreCommand());
+      }
+
+      Bukkit.getConsoleSender().sendMessage(Component.text("[SMPCore] Plugin has been enabled!").color(NamedTextColor.GREEN));
+   }
+
+   public static JavaPlugin getPlugin() {
+      return plugin;
+   }
+}
