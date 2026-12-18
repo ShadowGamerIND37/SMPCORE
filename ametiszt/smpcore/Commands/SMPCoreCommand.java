@@ -6,6 +6,7 @@ import ametiszt.smpCore.Utils.Utils;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
@@ -27,7 +28,7 @@ public final class SMPCoreCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
-         SMPCore plugin = SMPCore.getPlugin();
+         JavaPlugin plugin = SMPCore.getPlugin();
          plugin.reloadConfig();
          Messages.loadMessages();
          Utils.loadEnchantLimits();
