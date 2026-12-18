@@ -7,7 +7,6 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.Collection;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -51,11 +50,12 @@ public class Metrics {
       } catch (Exception var13) {
       }
 
-      Consumer var10007 = this::appendPlatformData;
-      Consumer var10008 = this::appendServiceData;
-      Consumer var10009 = isFolia ? null : (submitDataTask) -> Bukkit.getScheduler().runTask(plugin, submitDataTask);
-      Objects.requireNonNull(plugin);
-      this.metricsBase = new MetricsBase("bukkit", serverUUID, serviceId, enabled, var10007, var10008, var10009, plugin::isEnabled, (message, error) -> this.plugin.getLogger().log(Level.WARNING, message, error), (message) -> this.plugin.getLogger().log(Level.INFO, message), logErrors, logSentData, logResponseStatusText, false);
+      Consumer<JsonObjectBuilder> appendPlatformData = this::appendPlatformData;
+      Consumer<JsonObjectBuilder> appendServiceData = this::appendServiceData;
+      Consumer<Runnable> submitDataTask = isFolia
+         ? null
+         : task -> Bukkit.getScheduler().runTask(plugin, task);
+      this.metricsBase = new MetricsBase("bukkit", serverUUID, serviceId, enabled, appendPlatformData, appendServiceData, submitDataTask, plugin::isEnabled, (message, error) -> this.plugin.getLogger().log(Level.WARNING, message, error), (message) -> this.plugin.getLogger().log(Level.INFO, message), logErrors, logSentData, logResponseStatusText, false);
    }
 
    public void shutdown() {
