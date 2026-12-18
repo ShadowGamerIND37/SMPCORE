@@ -22,7 +22,17 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Build shaded plugin JAR
-        run: set -o pipefail; mvn --batch-mode --no-transfer-progress clean package 2>&1 | tee build.log
+        run: |
+          set +e
+          mvn --batch-mode --no-transfer-progress clean package 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo '### Maven failure details' >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 100 build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
       - name: Upload build log on failure
         if: failure()
         uses: actions/upload-artifact@v4
