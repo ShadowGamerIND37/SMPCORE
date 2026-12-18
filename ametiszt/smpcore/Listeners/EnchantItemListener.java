@@ -12,16 +12,18 @@ public class EnchantItemListener implements Listener {
    public void onEnchant(EnchantItemEvent event) {
       Map<Enchantment, Integer> enchants = event.getEnchantsToAdd();
 
-      for(Enchantment enchant : enchants.keySet()) {
+      for (Map.Entry<Enchantment, Integer> entry : enchants.entrySet()) {
+         Enchantment enchant = entry.getKey();
          if (Utils.disabledEnchants.contains(enchant)) {
-            enchants.remove(enchant);
+            entry.setValue(0);
          } else if (Utils.enchantLimits.containsKey(enchant)) {
-            int max = (Integer)Utils.enchantLimits.get(enchant);
-            if (max < (Integer)enchants.get(enchant)) {
-               enchants.put(enchant, max);
+            int max = Utils.enchantLimits.get(enchant);
+            if (max < entry.getValue()) {
+               entry.setValue(max);
             }
          }
       }
+      enchants.entrySet().removeIf(entry -> entry.getValue() <= 0);
 
    }
 }
