@@ -14,7 +14,7 @@ public class DrilldownPie extends CustomChart {
 
    public JsonObjectBuilder.JsonObject getChartData() throws Exception {
       JsonObjectBuilder valuesBuilder = new JsonObjectBuilder();
-      Map<String, Map<String, Integer>> map = (Map)this.callable.call();
+         Map<String, Map<String, Integer>> map = this.callable.call();
       if (map != null && !map.isEmpty()) {
          boolean reallyAllSkipped = true;
 
@@ -22,7 +22,7 @@ public class DrilldownPie extends CustomChart {
             JsonObjectBuilder valueBuilder = new JsonObjectBuilder();
             boolean allSkipped = true;
 
-            for(Map.Entry<String, Integer> valueEntry : ((Map)map.get(entryValues.getKey())).entrySet()) {
+            for(Map.Entry<String, Integer> valueEntry : map.get(entryValues.getKey()).entrySet()) {
                valueBuilder.appendField((String)valueEntry.getKey(), (Integer)valueEntry.getValue());
                allSkipped = false;
             }
