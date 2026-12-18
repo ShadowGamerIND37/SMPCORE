@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -52,3 +52,10 @@ jobs:
           path: target/SMPCore-1.4.1.jar
           if-no-files-found: error
           retention-days: 30
+      - name: Publish direct JAR download
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_SHA::12}"
+          gh release create "$tag" target/SMPCore-1.4.1.jar --repo "$GITHUB_REPOSITORY" --title "SMPCore build ${GITHUB_SHA::12}" --notes "Automated build from commit $GITHUB_SHA on branch $GITHUB_REF_NAME."
