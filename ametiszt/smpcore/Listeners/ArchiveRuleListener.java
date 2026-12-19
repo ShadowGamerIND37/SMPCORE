@@ -170,6 +170,8 @@ public final class ArchiveRuleListener implements Listener {
          else if (damager.getType().name().contains("MINECART") && damager.getType().name().contains("TNT")) key = "rules.cart_damage_limiter";
          else if (damager instanceof TNTPrimed) key = "rules.tnt_damage_limiter";
          else if (damager instanceof Arrow) key = "rules.arrow_damage_limiter";
+         else if (damager instanceof Player player
+            && player.getInventory().getItemInMainHand().getType() == Material.MACE) key = "rules.mace_damage_limiter";
       }
       if (key == null) return;
       double maximum = SMPCore.getPlugin().getConfig().getDouble(key, 0.0);
@@ -237,14 +239,12 @@ public final class ArchiveRuleListener implements Listener {
    }
 
    private static void playDeathSound(Player player) {
-      String configured = SMPCore.getPlugin().getConfig().getString("death_sound", "");
+      var config = SMPCore.getPlugin().getConfig();
+      String configured = config.getString("rules.death_sound", config.getString("death_sound", ""));
       if (configured == null || configured.isBlank()) return;
-      String soundName = configured;
-      int namespace = soundName.indexOf(':');
-      if (namespace >= 0) soundName = soundName.substring(namespace + 1);
       try {
-         Sound sound = Sound.valueOf(soundName.replace('.', '_').toUpperCase(Locale.ROOT));
-         float pitch = (float) SMPCore.getPlugin().getConfig().getDouble("death_sound_pitch", 1.0);
+         Sound sound = parseSound(configured);
+         float pitch = (float) config.getDouble("rules.death_sound_pitch", config.getDouble("death_sound_pitch", 1.0));
          player.getWorld().playSound(player.getLocation(), sound, 1.0F, pitch);
       } catch (IllegalArgumentException exception) {
          SMPCore.getPlugin().getLogger().warning("Invalid death_sound setting: " + configured);
@@ -278,6 +278,13 @@ public final class ArchiveRuleListener implements Listener {
 
    private static boolean enabled(String path) {
       return SMPCore.getPlugin().getConfig().getBoolean(path, false);
+   }
+
+   private static Sound parseSound(String configured) {
+      String name = configured;
+      int namespace = name.indexOf(':');
+      if (namespace >= 0) name = name.substring(namespace + 1);
+      return Sound.valueOf(name.replace('.', '_').toUpperCase(Locale.ROOT));
    }
 
    private static void playConfiguredSound(Player player, String soundPath, String pitchPath) {
