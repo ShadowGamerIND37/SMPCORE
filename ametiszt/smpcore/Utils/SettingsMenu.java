@@ -19,6 +19,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class SettingsMenu implements InventoryHolder, Listener {
    private static final Map<Integer, String> TOGGLES = new LinkedHashMap<>();
    static {
+      TOGGLES.put(8, "config.immortal_item");
       TOGGLES.put(10, "rules.pvp");
       TOGGLES.put(11, "rules.combat_system");
       TOGGLES.put(12, "rules.ban_mace");

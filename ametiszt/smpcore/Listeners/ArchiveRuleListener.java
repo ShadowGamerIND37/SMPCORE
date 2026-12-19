@@ -361,6 +361,9 @@ public final class ArchiveRuleListener implements Listener {
    @EventHandler(ignoreCancelled = true)
    public void onDeathDropSpawn(ItemSpawnEvent event) {
       Item spawned = event.getEntity();
+      if (SMPCore.getPlugin().getConfig().getBoolean("config.immortal_item", false)) {
+         spawned.setUnlimitedLifetime(true);
+      }
       Iterator<PendingDeathDrop> iterator = PENDING_DEATH_DROPS.iterator();
       while (iterator.hasNext()) {
          PendingDeathDrop pending = iterator.next();
