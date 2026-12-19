@@ -137,7 +137,7 @@ public final class ArchiveGameplayListener implements Listener {
       if (namespace >= 0) root = root.substring(namespace + 1);
       String commandRoot = root;
       boolean permitted = allowed.stream().map(String::trim).map(value -> value.startsWith("/") ? value.substring(1) : value)
-         .map(value -> value.toLowerCase(java.util.Locale.ROOT)).anyMatch(value -> value.equals(root));
+         .map(value -> value.toLowerCase(java.util.Locale.ROOT)).anyMatch(value -> value.equals(commandRoot));
       if (!permitted) {
          event.setCancelled(true);
          event.getPlayer().sendMessage("§cYou cannot use commands while in combat.");
