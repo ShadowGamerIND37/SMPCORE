@@ -11,7 +11,9 @@ public class PrepareAnvilListener implements Listener {
    public void onPrepareAnvil(PrepareAnvilEvent event) {
       ItemStack result = event.getResult();
       if (result != null) {
-         event.setResult(Utils.enforceEnchantRules(result, result.getEnchantments()));
+         boolean allowLimitBypass = ametiszt.smpCore.SMPCore.getPlugin().getConfig()
+            .getBoolean("config.allow_anvils_to_exceed_enchant_limit", false);
+         event.setResult(Utils.enforceEnchantRules(result, result.getEnchantments(), allowLimitBypass));
       }
    }
 }

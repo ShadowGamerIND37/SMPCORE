@@ -92,9 +92,14 @@ public class Utils {
    }
 
    public static ItemStack enforceEnchantRules(ItemStack item, Map<Enchantment, Integer> enchants) {
+      return enforceEnchantRules(item, enchants, false);
+   }
+
+   public static ItemStack enforceEnchantRules(ItemStack item, Map<Enchantment, Integer> enchants, boolean allowLimitBypass) {
       ItemMeta meta = item.getItemMeta();
-      boolean bypassLimits = SMPCore.getPlugin().getConfig().getBoolean("rules.enchant_limit_bypass_items_with_custom_model_data", true)
-         && meta != null && meta.hasCustomModelData();
+      boolean bypassLimits = allowLimitBypass || (SMPCore.getPlugin().getConfig()
+         .getBoolean("rules.enchant_limit_bypass_items_with_custom_model_data", true)
+         && meta != null && meta.hasCustomModelData());
 
       for(Enchantment enchant : enchants.keySet()) {
          if (disabledEnchants.contains(enchant)) {
