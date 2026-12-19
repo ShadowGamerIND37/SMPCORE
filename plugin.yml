@@ -9,6 +9,34 @@ commands:
     description: View SMPCore help or reload plugin configuration.
     usage: /smpcore [reload]
     permission: smpcore.admin
+  start:
+    description: Begin the configured grace period.
+    usage: /start
+    permission: smpcore.start
+  stopgrace:
+    description: End the active grace period.
+    usage: /stopgrace
+    permission: smpcore.start
+  itemlimit:
+    description: Set the held item's server-wide maximum amount.
+    usage: /itemlimit <maximum>
+    permission: smpcore.itemlimit
+  banitem:
+    description: Toggle the held item's disabled status.
+    usage: /banitem
+    permission: smpcore.banitem
+  enchant:
+    description: Apply an enchantment to a player's held item.
+    usage: /enchant <player> <enchantment> <level>
+    permission: smpcore.enchant
+  sckit:
+    description: Save, load, or delete a personal kit.
+    usage: /sckit <save|load|delete> <name>
+    permission: smpcore.sckit
+  settings:
+    description: View or change supported SMPCore settings.
+    usage: /settings [key] [true|false]
+    permission: smpcore.settings
   msg:
     description: Send a private message to a player.
     usage: /msg <player> <message>
@@ -42,18 +70,36 @@ commands:
   setcustomspawn:
     description: Save the custom spawn at your current location.
     usage: /setcustomspawn
-    permission: smpcore.setspawn
+    permission: smpcore.setcustomspawn
   setrespawnspawn:
     description: Save the custom respawn location at your current location.
     usage: /setrespawnspawn
-    permission: smpcore.setspawn
+    permission: smpcore.setrespawnspawn
   whitelistplus:
     description: Add or remove a player from the server whitelist.
     usage: /whitelistplus <add|remove> <player>
-    permission: smpcore.whitelist
+    permission: smpcore.whitelistplus
 permissions:
   smpcore.admin:
     description: Reload SMPCore configuration.
+    default: op
+  smpcore.start:
+    description: Start or stop the grace period.
+    default: op
+  smpcore.itemlimit:
+    description: Change global item amount limits.
+    default: op
+  smpcore.banitem:
+    description: Toggle disabled items.
+    default: op
+  smpcore.enchant:
+    description: Use the SMPCore enchant command.
+    default: op
+  smpcore.sckit:
+    description: Manage saved kits.
+    default: op
+  smpcore.settings:
+    description: View or change supported plugin settings.
     default: op
   smpcore.message:
     description: Send and reply to private messages.
@@ -73,9 +119,12 @@ permissions:
   smpcore.endersee:
     description: Inspect player ender chests.
     default: op
-  smpcore.setspawn:
-    description: Set SMPCore custom spawn locations.
+  smpcore.setcustomspawn:
+    description: Set the SMPCore custom spawn.
     default: op
-  smpcore.whitelist:
+  smpcore.setrespawnspawn:
+    description: Set the SMPCore respawn spawn.
+    default: op
+  smpcore.whitelistplus:
     description: Manage the server whitelist using SMPCore.
     default: op

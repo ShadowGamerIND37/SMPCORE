@@ -1,0 +1,134 @@
+package ametiszt.smpCore.Listeners;
+
+import ametiszt.smpCore.SMPCore;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.projectiles.ProjectileSource;
+
+/** Implements core grace-period and combat-tag behavior from the archive's gameplay settings. */
+public final class ArchiveGameplayListener implements Listener {
+   private static final Map<UUID, Long> COMBAT_UNTIL = new HashMap<>();
+   private static boolean graceActive;
+   private static long graceGeneration;
+
+   public static boolean isGraceActive() {
+      return graceActive;
+   }
+
+   public static void resetState() {
+      graceActive = false;
+      graceGeneration++;
+      COMBAT_UNTIL.clear();
+   }
+
+   public static boolean startGrace() {
+      if (graceActive) return false;
+      graceActive = true;
+      int minutes = Math.max(1, SMPCore.getPlugin().getConfig().getInt("config.grace_duration", 30));
+      Bukkit.broadcastMessage("§aGrace period started for " + minutes + " minutes.");
+      String startMessage = SMPCore.getPlugin().getConfig().getString("config.start_smp_message", "");
+      String startTitle = SMPCore.getPlugin().getConfig().getString("config.start_smp_title", "§aGRACE");
+      String startSubtitle = SMPCore.getPlugin().getConfig().getString("config.start_smp_subtitle", "§7Grace is active for %time% minutes").replace("%time%", Integer.toString(minutes));
+      for (Player player : Bukkit.getOnlinePlayers()) {
+         player.sendTitle(startTitle, startSubtitle, 10, 70, 20);
+         if (!startMessage.isBlank()) player.sendMessage(startMessage.replace("%time%", Integer.toString(minutes)));
+      }
+      double borderSize = SMPCore.getPlugin().getConfig().getDouble("config.start_border_size", 0.0);
+      int borderSeconds = Math.max(0, SMPCore.getPlugin().getConfig().getInt("config.start_border_speed", 60));
+      if (borderSize > 0) {
+         Bukkit.getWorlds().forEach(world -> world.getWorldBorder().setSize(borderSize, borderSeconds));
+      }
+      for (String raw : SMPCore.getPlugin().getConfig().getStringList("config.start_commands")) {
+         String configured = raw.replace("<sender>", "CONSOLE");
+         if (configured.startsWith("/")) configured = configured.substring(1);
+         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), configured);
+      }
+      long generation = ++graceGeneration;
+      Bukkit.getScheduler().runTaskLater(SMPCore.getPlugin(), () -> {
+         if (graceActive && graceGeneration == generation) endGrace();
+      }, minutes * 60L * 20L);
+      return true;
+   }
+
+   public static boolean endGrace() {
+      if (!graceActive) return false;
+      graceActive = false;
+      graceGeneration++;
+      String message = SMPCore.getPlugin().getConfig().getString("config.grace_end_message", "");
+      String title = SMPCore.getPlugin().getConfig().getString("config.grace_end_title", "§aGRACE IS OVER!");
+      String subtitle = SMPCore.getPlugin().getConfig().getString("config.grace_end_subtitle", "§7PvP has been enabled");
+      for (Player player : Bukkit.getOnlinePlayers()) {
+         if (!message.isBlank()) player.sendMessage(message.replace("<player>", player.getName()));
+         player.sendTitle(title, subtitle, 10, 70, 20);
+      }
+      return true;
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onDamage(EntityDamageEvent event) {
+      if (!(event.getEntity() instanceof Player victim)) return;
+      if (graceActive && inCombatWorld(victim)) {
+         boolean playerDamage = event instanceof EntityDamageByEntityEvent byEntity && getPlayerDamager(byEntity.getDamager()) != null;
+         boolean fullImmunity = SMPCore.getPlugin().getConfig().getBoolean("config.immunity_during_grace", true);
+         if (playerDamage || fullImmunity) {
+            event.setCancelled(true);
+            return;
+         }
+      }
+
+      if (event instanceof EntityDamageByEntityEvent byEntity) {
+         Player attacker = getPlayerDamager(byEntity.getDamager());
+         if (attacker == null || attacker.equals(victim)) return;
+         if (!SMPCore.getPlugin().getConfig().getBoolean("rules.pvp", true)) {
+            event.setCancelled(true);
+            return;
+         }
+         if (!inCombatWorld(victim) || !SMPCore.getPlugin().getConfig().getBoolean("rules.combat_system", true)) return;
+         int seconds = Math.max(0, SMPCore.getPlugin().getConfig().getInt("config.combat_tag_time", 30));
+         long expiry = System.currentTimeMillis() + seconds * 1000L;
+         COMBAT_UNTIL.put(victim.getUniqueId(), expiry);
+         COMBAT_UNTIL.put(attacker.getUniqueId(), expiry);
+         String tag = SMPCore.getPlugin().getConfig().getString("rules.combat_message", "§cYou are now in combat for §f§l<combat_time>");
+         String rendered = tag.replace("<combat_time>", seconds + "s");
+         attacker.sendMessage(rendered);
+         victim.sendMessage(rendered);
+      }
+   }
+
+   @EventHandler
+   public void onQuit(PlayerQuitEvent event) {
+      Long expiry = COMBAT_UNTIL.remove(event.getPlayer().getUniqueId());
+      if (expiry == null || expiry <= System.currentTimeMillis()) return;
+      String mode = SMPCore.getPlugin().getConfig().getString("config.combat_log_mode", "ANNOUNCE");
+      if ("KILL".equalsIgnoreCase(mode)) {
+         event.getPlayer().setHealth(0.0);
+      } else {
+         Bukkit.broadcastMessage("§c" + event.getPlayer().getName() + " logged out while in combat.");
+      }
+   }
+
+   private static Player getPlayerDamager(Entity entity) {
+      if (entity instanceof Player player) return player;
+      if (entity instanceof Projectile projectile) {
+         ProjectileSource shooter = projectile.getShooter();
+         if (shooter instanceof Player player) return player;
+      }
+      return null;
+   }
+
+   private static boolean inCombatWorld(Player player) {
+      List<String> worlds = SMPCore.getPlugin().getConfig().getStringList("combat_system_world");
+      return worlds.isEmpty() || worlds.contains("ALL") || worlds.contains(player.getWorld().getName());
+   }
+}

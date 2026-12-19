@@ -23,7 +23,7 @@ public final class SMPCoreCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 0) {
-         sender.sendMessage("§6SMPCore §7- available command: §e/" + label + " reload");
+         sender.sendMessage("§6SMPCore §7commands: §e/" + label + " reload, /start, /stopgrace, /itemlimit, /banitem, /enchant, /sckit, /settings, /worldtp, /vanish, /invsee, /endersee");
          return true;
       }
 

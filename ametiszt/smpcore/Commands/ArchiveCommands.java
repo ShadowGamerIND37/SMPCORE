@@ -1,6 +1,12 @@
 package ametiszt.smpCore.Commands;
 
 import ametiszt.smpCore.SMPCore;
+import ametiszt.smpCore.Listeners.ArchiveGameplayListener;
+import ametiszt.smpCore.Utils.Utils;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +22,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,6 +43,25 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
             }
          }
       }
+      if (!event.getPlayer().hasPlayedBefore()) {
+         Location customSpawn = readSpawn("custom_spawn");
+         if (customSpawn != null) event.getPlayer().teleport(customSpawn);
+      }
+   }
+
+   @EventHandler
+   public void onPlayerRespawn(PlayerRespawnEvent event) {
+      Location respawn = readSpawn("respawn_spawn");
+      if (respawn != null) event.setRespawnLocation(respawn);
+   }
+
+   private static Location readSpawn(String path) {
+      var config = SMPCore.getPlugin().getConfig();
+      String worldName = config.getString(path + ".world");
+      World world = worldName == null ? null : Bukkit.getWorld(worldName);
+      if (world == null || !config.contains(path + ".x")) return null;
+      return new Location(world, config.getDouble(path + ".x"), config.getDouble(path + ".y"),
+         config.getDouble(path + ".z"), (float) config.getDouble(path + ".yaw"), (float) config.getDouble(path + ".pitch"));
    }
 
    @Override
@@ -43,6 +69,124 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
                             @NotNull String label, @NotNull String[] args) {
       String name = command.getName().toLowerCase(Locale.ROOT);
       switch (name) {
+         case "itemlimit" -> {
+            if (!(sender instanceof Player player)) return playerOnly(sender);
+            if (args.length != 1) return usage(sender, "/itemlimit <maximum> (hold the item)");
+            Material item = player.getInventory().getItemInMainHand().getType();
+            if (item.isAir()) {
+               sender.sendMessage("§cHold an item first.");
+               return true;
+            }
+            try {
+               int limit = Integer.parseInt(args[0]);
+               if (limit < 0) return usage(sender, "limit must be zero or greater");
+               if (limit == 0) Utils.itemLimits.remove(item);
+               else Utils.itemLimits.put(item, limit);
+               saveItemRules();
+               sender.sendMessage("§a" + item + " item limit set to " + limit + ".");
+            } catch (NumberFormatException exception) {
+               return usage(sender, "/itemlimit <maximum>");
+            }
+            return true;
+         }
+         case "banitem" -> {
+            if (!(sender instanceof Player player)) return playerOnly(sender);
+            Material item = player.getInventory().getItemInMainHand().getType();
+            if (item.isAir()) {
+               sender.sendMessage("§cHold an item first.");
+               return true;
+            }
+            boolean disabled = !Utils.disabledItem.add(item);
+            if (disabled) Utils.disabledItem.remove(item);
+            saveItemRules();
+            sender.sendMessage(disabled ? "§eUnbanned " + item + "." : "§cBanned " + item + ".");
+            return true;
+         }
+         case "enchant" -> {
+            if (!(sender instanceof Player)) return playerOnly(sender);
+            if (args.length != 3) return usage(sender, "/enchant <player> <enchantment> <level>");
+            Player target = Bukkit.getPlayerExact(args[0]);
+            if (target == null) {
+               sender.sendMessage("§cThat player is not online.");
+               return true;
+            }
+            Enchantment enchantment = Enchantment.getByKey(NamespacedKey.minecraft(args[1].toLowerCase(Locale.ROOT)));
+            if (enchantment == null) {
+               sender.sendMessage("§cUnknown enchantment.");
+               return true;
+            }
+            try {
+               int level = Integer.parseInt(args[2]);
+               if (level < 1 || level > 255) return usage(sender, "enchantment level must be between 1 and 255");
+               ItemStack held = target.getInventory().getItemInMainHand();
+               if (held.getType().isAir()) {
+                  sender.sendMessage("§cThe target must hold an item.");
+                  return true;
+               }
+               held.addUnsafeEnchantment(enchantment, level);
+               sender.sendMessage("§aApplied " + enchantment.getKey().getKey() + " " + level + " to " + target.getName() + "'s held item.");
+            } catch (NumberFormatException exception) {
+               return usage(sender, "/enchant <player> <enchantment> <level>");
+            }
+            return true;
+         }
+         case "sckit" -> {
+            if (!(sender instanceof Player player)) return playerOnly(sender);
+            if (args.length != 2) return usage(sender, "/sckit <save|load|delete> <name>");
+            String path = "archive-kits." + args[1].toLowerCase(Locale.ROOT);
+            switch (args[0].toLowerCase(Locale.ROOT)) {
+               case "save" -> {
+                  SMPCore.getPlugin().getConfig().set(path + ".storage", java.util.Arrays.asList(player.getInventory().getStorageContents()));
+                  SMPCore.getPlugin().getConfig().set(path + ".armor", java.util.Arrays.asList(player.getInventory().getArmorContents()));
+                  SMPCore.getPlugin().getConfig().set(path + ".offhand", player.getInventory().getItemInOffHand());
+                  SMPCore.getPlugin().saveConfig();
+                  sender.sendMessage("§aKit saved: " + args[1]);
+               }
+               case "load" -> {
+                  var config = SMPCore.getPlugin().getConfig();
+                  if (!config.contains(path)) {
+                     sender.sendMessage("§cThat kit does not exist.");
+                     return true;
+                  }
+                  player.getInventory().setStorageContents(readItems(config.getList(path + ".storage"), 36));
+                  player.getInventory().setArmorContents(readItems(config.getList(path + ".armor"), 4));
+                  player.getInventory().setItemInOffHand(config.getItemStack(path + ".offhand", new ItemStack(Material.AIR)));
+                  sender.sendMessage("§aKit loaded: " + args[1]);
+               }
+               case "delete" -> {
+                  SMPCore.getPlugin().getConfig().set(path, null);
+                  SMPCore.getPlugin().saveConfig();
+                  sender.sendMessage("§aKit deleted: " + args[1]);
+               }
+               default -> { return usage(sender, "/sckit <save|load|delete> <name>"); }
+            }
+            return true;
+         }
+         case "settings" -> {
+            if (args.length == 0) {
+               sender.sendMessage("§6SMPCore settings: grace=" + ArchiveGameplayListener.isGraceActive()
+                  + ", item limits=" + Utils.itemLimits.size() + ", banned items=" + Utils.disabledItem.size());
+               return true;
+            }
+            if (args.length != 2 || !Set.of("settings.disable-end", "settings.disable-nether", "settings.one-mace.enable").contains(args[0])) {
+               return usage(sender, "/settings [settings.disable-end|settings.disable-nether|settings.one-mace.enable] <true|false>");
+            }
+            if (!args[1].equalsIgnoreCase("true") && !args[1].equalsIgnoreCase("false")) return usage(sender, "value must be true or false");
+            SMPCore.getPlugin().getConfig().set(args[0], Boolean.parseBoolean(args[1]));
+            SMPCore.getPlugin().saveConfig();
+            sender.sendMessage("§aUpdated " + args[0] + " to " + args[1] + ".");
+            return true;
+         }
+         case "start" -> {
+            if (ArchiveGameplayListener.startGrace()) sender.sendMessage("§aGrace period is now active.");
+            else sender.sendMessage("§eThe grace period is already active.");
+            return true;
+         }
+         case "stopgrace" -> {
+            if (ArchiveGameplayListener.endGrace()) sender.sendMessage("§aGrace period ended.");
+            else sender.sendMessage("§eThe grace period is not active.");
+            return true;
+         }
          case "sbroadcast" -> {
             if (args.length == 0) return usage(sender, "/sbroadcast <message>");
             String message = String.join(" ", args);
@@ -107,7 +251,7 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
          case "setcustomspawn", "setrespawnspawn" -> {
             if (!(sender instanceof Player player)) return playerOnly(sender);
             Location location = player.getLocation();
-            String base = name.equals("setcustomspawn") ? "archive-spawns.custom" : "archive-spawns.respawn";
+            String base = name.equals("setcustomspawn") ? "custom_spawn" : "respawn_spawn";
             SMPCore.getPlugin().getConfig().set(base + ".world", location.getWorld().getName());
             SMPCore.getPlugin().getConfig().set(base + ".x", location.getX());
             SMPCore.getPlugin().getConfig().set(base + ".y", location.getY());
@@ -148,6 +292,27 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
       }
       if (name.equals("whitelistplus") && args.length == 1) return List.of("add", "remove");
       return List.of();
+   }
+
+   private static void saveItemRules() {
+      var config = SMPCore.getPlugin().getConfig();
+      config.set("items.item-amount-limits.enable", true);
+      config.set("items.item-amount-limits.limits", null);
+      for (var entry : Utils.itemLimits.entrySet()) {
+         config.set("items.item-amount-limits.limits." + entry.getKey().name(), entry.getValue());
+      }
+      config.set("items.disabled-items.enable", true);
+      config.set("items.disabled-items.items", Utils.disabledItem.stream().map(Material::name).toList());
+      SMPCore.getPlugin().saveConfig();
+   }
+
+   private static ItemStack[] readItems(List<?> source, int size) {
+      ItemStack[] contents = new ItemStack[size];
+      for (int index = 0; index < Math.min(source == null ? 0 : source.size(), size); index++) {
+         Object value = source.get(index);
+         if (value instanceof ItemStack item) contents[index] = item;
+      }
+      return contents;
    }
 
    private static boolean usage(CommandSender sender, String text) {

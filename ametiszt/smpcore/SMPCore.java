@@ -3,6 +3,7 @@ package ametiszt.smpCore;
 import ametiszt.smpCore.Commands.SMPCoreCommand;
 import ametiszt.smpCore.Commands.ArchiveCommands;
 import ametiszt.smpCore.Listeners.CraftItemListener;
+import ametiszt.smpCore.Listeners.ArchiveGameplayListener;
 import ametiszt.smpCore.Listeners.EnchantItemListener;
 import ametiszt.smpCore.Listeners.EntityPickupListener;
 import ametiszt.smpCore.Listeners.EntityResurrectListener;
@@ -30,7 +31,7 @@ public final class SMPCore extends JavaPlugin {
       new Metrics(this, pluginId);
       plugin = this;
 
-      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener())) {
+      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener(), new ArchiveGameplayListener())) {
          Bukkit.getServer().getPluginManager().registerEvents(listener, this);
       }
 
@@ -52,7 +53,7 @@ public final class SMPCore extends JavaPlugin {
 
       ArchiveCommands archiveCommands = new ArchiveCommands();
       Bukkit.getPluginManager().registerEvents(archiveCommands, this);
-      for (String name : Set.of("msg", "reply", "sbroadcast", "worldtp", "vanish", "invsee", "endersee", "setcustomspawn", "setrespawnspawn", "whitelistplus")) {
+      for (String name : Set.of("msg", "reply", "sbroadcast", "worldtp", "vanish", "invsee", "endersee", "setcustomspawn", "setrespawnspawn", "whitelistplus", "start", "stopgrace", "itemlimit", "banitem", "enchant", "sckit", "settings")) {
          PluginCommand importedCommand = this.getCommand(name);
          if (importedCommand != null) {
             importedCommand.setExecutor(archiveCommands);
@@ -61,6 +62,12 @@ public final class SMPCore extends JavaPlugin {
       }
 
       Bukkit.getConsoleSender().sendMessage(Component.text("[SMPCore] Plugin has been enabled!").color(NamedTextColor.GREEN));
+   }
+
+   @Override
+   public void onDisable() {
+      ArchiveGameplayListener.resetState();
+      plugin = null;
    }
 
    public static JavaPlugin getPlugin() {

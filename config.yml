@@ -181,3 +181,24 @@ crafting:
   # |I|I|I|
   # | |B| |  I = Iron Ingot
   # |I|I|I|  B = Iron Block
+# Imported SMPCore 3.5 gameplay settings (ported features).
+combat_system_world:
+  - ALL
+config:
+  combat_tag_time: 30
+  combat_log_mode: ANNOUNCE # KILL or ANNOUNCE
+  grace_duration: 30 # minutes; starts with /start
+  start_border_size: 2000
+  start_border_speed: 60
+  grace_end_title: "§aGRACE IS OVER!"
+  grace_end_subtitle: "§7PvP has been enabled"
+  grace_end_message: ""
+  immunity_during_grace: true
+  start_smp_title: "§aGRACE"
+  start_smp_subtitle: "§7You will not take damage for the next %time% minutes"
+  start_smp_message: ""
+  start_commands: []
+rules:
+  pvp: true
+  combat_system: true
+  combat_message: "§cYou are now in combat for §f§l<combat_time>"
