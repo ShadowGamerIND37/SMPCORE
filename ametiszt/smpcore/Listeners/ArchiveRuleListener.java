@@ -21,6 +21,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
@@ -130,6 +131,18 @@ public final class ArchiveRuleListener implements Listener {
       }
       if (item.getType() == Material.GOLDEN_APPLE || item.getType() == Material.ENCHANTED_GOLDEN_APPLE) {
          applyGoldenHeadEffects(event.getPlayer(), item.getType());
+      }
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onBannedPotionEffect(EntityPotionEffectEvent event) {
+      PotionEffect effect = event.getNewEffect();
+      if (effect == null) return;
+      List<String> banned = SMPCore.getPlugin().getConfig().getStringList("banned-effects");
+      String key = effect.getType().getKey().getKey();
+      if (banned.stream().anyMatch(value -> value.equalsIgnoreCase("ALL")
+         || value.equalsIgnoreCase(key) || value.equalsIgnoreCase(effect.getType().getName()))) {
+         event.setCancelled(true);
       }
    }
 

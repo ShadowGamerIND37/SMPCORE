@@ -316,7 +316,9 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
          config.set("items.item-amount-limits.limits." + entry.getKey().name(), entry.getValue());
       }
       config.set("items.disabled-items.enable", true);
-      config.set("items.disabled-items.items", Utils.disabledItem.stream().map(Material::name).toList());
+      List<String> banned = Utils.disabledItem.stream().map(Material::name).toList();
+      config.set("items.disabled-items.items", banned);
+      config.set("banned-items", banned);
       SMPCore.getPlugin().saveConfig();
    }
 

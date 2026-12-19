@@ -130,19 +130,20 @@ public class Utils {
    }
 
    public static void loadDisabledItems() {
-      if (!Config.getBoolean("items.disabled-items.enable", false)) {
-         disabledItem.clear();
-      } else {
-         for(String string : Config.getStringList("items.disabled-items.items")) {
-            Material material = Material.getMaterial(string);
-            if (material == null) {
-               Bukkit.getConsoleSender().sendMessage(Component.text("[SMPCore] Couldn't load disabled item: " + string).color(NamedTextColor.RED));
-            } else {
-               disabledItem.add(material);
-               Bukkit.getConsoleSender().sendMessage(Component.text("[SMPCore] Disabled item loaded successfully: " + string).color(NamedTextColor.GREEN));
-            }
+      disabledItem.clear();
+      Set<String> configuredItems = new HashSet<>();
+      if (Config.getBoolean("items.disabled-items.enable", false)) {
+         configuredItems.addAll(Config.getStringList("items.disabled-items.items"));
+      }
+      configuredItems.addAll(Config.getStringList("banned-items"));
+      for (String string : configuredItems) {
+         Material material = Material.getMaterial(string.toUpperCase(java.util.Locale.ROOT));
+         if (material == null) {
+            Bukkit.getConsoleSender().sendMessage(Component.text("[SMPCore] Couldn't load disabled item: " + string).color(NamedTextColor.RED));
+         } else {
+            disabledItem.add(material);
+            Bukkit.getConsoleSender().sendMessage(Component.text("[SMPCore] Disabled item loaded successfully: " + string).color(NamedTextColor.GREEN));
          }
-
       }
    }
 

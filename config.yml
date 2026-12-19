@@ -267,3 +267,5 @@ easy_recipes:
   easy_gaps: false
   easy_cobwebs: false
 whitelist: []
+banned-items: []
+banned-effects: []
