@@ -3,6 +3,13 @@ package ametiszt.smpCore.Listeners;
 import ametiszt.smpCore.SMPCore;
 import java.util.Locale;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Arrow;
+import org.bukkit.entity.EnderCrystal;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.TNTPrimed;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Item;
@@ -18,6 +25,7 @@ import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
+import io.papermc.paper.event.player.PlayerItemCooldownEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
@@ -70,14 +78,53 @@ public final class ArchiveRuleListener implements Listener {
 
    @EventHandler(ignoreCancelled = true)
    public void onConsume(PlayerItemConsumeEvent event) {
-      if (!enabled("rules.ban_tier_2_potions")) return;
       ItemStack item = event.getItem();
-      if (!(item.getItemMeta() instanceof PotionMeta potionMeta)) return;
-      PotionType type = potionMeta.getBasePotionType();
-      if (type != null && type.name().startsWith("STRONG_")) {
-         event.setCancelled(true);
-         event.getPlayer().sendMessage("§cTier II potions are disabled by the server.");
+      if (enabled("rules.ban_tier_2_potions") && item.getItemMeta() instanceof PotionMeta potionMeta) {
+         PotionType type = potionMeta.getBasePotionType();
+         if (type != null && type.name().startsWith("STRONG_")) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cTier II potions are disabled by the server.");
+            return;
+         }
       }
+      if (item.getType() == Material.GOLDEN_APPLE || item.getType() == Material.ENCHANTED_GOLDEN_APPLE) {
+         applyGoldenHeadEffects(event.getPlayer(), item.getType());
+      }
+   }
+
+   @EventHandler
+   public void onItemCooldown(PlayerItemCooldownEvent event) {
+      var config = SMPCore.getPlugin().getConfig();
+      Material item = event.getType();
+      if (item == Material.SHIELD) {
+         int seconds = config.getInt("rules.shield_cooldown", 5);
+         if (seconds != 5) event.setCooldown(Math.max(0, seconds) * 20);
+      } else if (item == Material.ENDER_PEARL) {
+         int seconds = config.getInt("rules.ender_pearl", 1);
+         if (seconds != 1) event.setCooldown(Math.max(0, seconds) * 20);
+      } else if (item == Material.WIND_CHARGE) {
+         double seconds = config.getDouble("rules.wind_charge", 0.5);
+         if (seconds != 0.5) event.setCooldown(Math.max(0, (int) (seconds * 20)));
+      } else if (item == Material.TRIDENT) {
+         int seconds = config.getInt("rules.trident", 0);
+         if (seconds > 0) event.setCooldown(seconds * 20);
+      }
+   }
+
+   private static void applyGoldenHeadEffects(Player player, Material consumed) {
+      var config = SMPCore.getPlugin().getConfig();
+      int cooldown = Math.max(0, config.getInt("goldenhead.cooldown", 10));
+      if (cooldown > 0) Bukkit.getScheduler().runTaskLater(SMPCore.getPlugin(),
+         () -> player.setCooldown(consumed, cooldown * 20), 1L);
+      Bukkit.getScheduler().runTask(SMPCore.getPlugin(), () -> {
+         addEffect(player, PotionEffectType.SPEED, config.getInt("goldenhead.speed_duration", 0), config.getInt("goldenhead.speed_amplifier", 0));
+         addEffect(player, PotionEffectType.ABSORPTION, config.getInt("goldenhead.absorption_duration", 120), config.getInt("goldenhead.absorption_amplifier", 1));
+         addEffect(player, PotionEffectType.REGENERATION, config.getInt("goldenhead.regeneration_duration", 10), config.getInt("goldenhead.regeneration_amplifier", 2));
+      });
+   }
+
+   private static void addEffect(Player player, PotionEffectType type, int seconds, int amplifier) {
+      if (seconds > 0 && amplifier > 0) player.addPotionEffect(new PotionEffect(type, seconds * 20, amplifier));
    }
 
    @EventHandler(ignoreCancelled = true)
@@ -92,6 +139,22 @@ public final class ArchiveRuleListener implements Listener {
          }
          default -> { }
       }
+   }
+
+   @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+   public void onDamageLimiter(EntityDamageEvent event) {
+      String key = null;
+      if (event.getCause() == EntityDamageEvent.DamageCause.FALL) key = "rules.fall_damage_limiter";
+      else if (event instanceof EntityDamageByEntityEvent byEntity) {
+         Entity damager = byEntity.getDamager();
+         if (damager instanceof EnderCrystal) key = "rules.crystal_damage_limiter";
+         else if (damager.getType() == EntityType.MINECART_TNT) key = "rules.cart_damage_limiter";
+         else if (damager instanceof TNTPrimed) key = "rules.tnt_damage_limiter";
+         else if (damager instanceof Arrow) key = "rules.arrow_damage_limiter";
+      }
+      if (key == null) return;
+      double maximum = SMPCore.getPlugin().getConfig().getDouble(key, 0.0);
+      if (maximum > 0) event.setDamage(Math.min(event.getDamage(), maximum));
    }
 
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

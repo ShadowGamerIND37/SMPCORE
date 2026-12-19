@@ -186,6 +186,8 @@ combat_system_world:
   - ALL
 config:
   combat_tag_time: 30
+  afk_protection_time: 60
+  afk_protection_time_command: 10
   combat_log_mode: ANNOUNCE # KILL or ANNOUNCE
   grace_duration: 30 # minutes; starts with /start
   start_border_size: 2000
@@ -201,6 +203,8 @@ config:
 rules:
   pvp: true
   combat_system: true
+  naked_protection: false
+  afk_protection: false
   ban_mace: false
   ban_pearls: false
   ban_crystal_pvp: false
@@ -215,8 +219,13 @@ rules:
   shield_cooldown: 5
   ender_pearl: 1.0
   wind_charge: 0.5
-  trident: 0.0
-  gap: 0.0
+  trident: 0
+  gap: 0
+  crystal_damage_limiter: 0
+  cart_damage_limiter: 0
+  tnt_damage_limiter: 0
+  arrow_damage_limiter: 0
+  fall_damage_limiter: 0
   combat_message: "§cYou are now in combat for §f§l<combat_time>"
 vanish_join_message: "§e<player> joined the game"
 vanish_leave_message: "§e<player> left the game"
@@ -232,3 +241,11 @@ altarSettings:
   blocktype: LODESTONE
   rotationSpeed: 2
 altars: {}
+goldenhead:
+  cooldown: 10
+  speed_amplifier: 0
+  speed_duration: 0
+  absorption_amplifier: 1
+  absorption_duration: 120
+  regeneration_duration: 10
+  regeneration_amplifier: 2
