@@ -69,20 +69,58 @@ public final class SettingsMenu implements InventoryHolder, Listener {
       for (Map.Entry<Integer, String> toggle : TOGGLES.entrySet()) {
          String path = toggle.getValue();
          boolean enabled = config.getBoolean(path, false);
-         ItemStack item = new ItemStack(enabled ? Material.LIME_DYE : Material.GRAY_DYE);
+         ItemStack item = new ItemStack(iconFor(path));
          ItemMeta meta = item.getItemMeta();
          String name = path.substring(path.lastIndexOf('.') + 1).replace('_', ' ').replace('-', ' ');
-         meta.setDisplayName((enabled ? "§a" : "§c") + name);
-         meta.setLore(java.util.List.of("§7Setting: §f" + path, "§eClick to " + (enabled ? "disable" : "enable")));
+         meta.setDisplayName((enabled ? "§a[ON] " : "§c[OFF] ") + name);
+         meta.setLore(java.util.List.of("§7Setting: §f" + path,
+            enabled ? "§aEnabled" : "§cDisabled", "§eClick to " + (enabled ? "disable" : "enable")));
          item.setItemMeta(meta);
          inventory.setItem(toggle.getKey(), item);
       }
       ItemStack info = new ItemStack(Material.BOOK);
       ItemMeta infoMeta = info.getItemMeta();
       infoMeta.setDisplayName("§6SMPCore settings");
-      infoMeta.setLore(java.util.List.of("§7Click a dye to toggle a rule.", "§7Changes save immediately."));
+      infoMeta.setLore(java.util.List.of("§7Each setting has its own icon.", "§aGreen = enabled  §cRed = disabled", "§7Click an icon to toggle; changes save immediately."));
       info.setItemMeta(infoMeta);
       inventory.setItem(4, info);
+   }
+
+   private static Material iconFor(String path) {
+      return switch (path) {
+         case "config.immortal_item" -> Material.NETHER_STAR;
+         case "rules.pvp" -> Material.IRON_SWORD;
+         case "rules.combat_system" -> Material.CLOCK;
+         case "rules.ban_mace", "rules.mace_limit" -> Material.MACE;
+         case "rules.ban_pearls" -> Material.ENDER_PEARL;
+         case "rules.ban_crystal_pvp" -> Material.END_CRYSTAL;
+         case "rules.ban_tier_2_potions" -> Material.POTION;
+         case "rules.ban_netherite" -> Material.NETHERITE_INGOT;
+         case "rules.ban_carts" -> Material.TNT_MINECART;
+         case "rules.ban_bed_bombing" -> Material.RED_BED;
+         case "rules.naked_protection" -> Material.LEATHER_CHESTPLATE;
+         case "rules.afk_protection" -> Material.CLOCK;
+         case "dimensions.allow_nether" -> Material.NETHERRACK;
+         case "dimensions.allow_end" -> Material.END_STONE;
+         case "altar_enabled" -> Material.LODESTONE;
+         case "crafting.enable" -> Material.CRAFTING_TABLE;
+         case "crafting.easy-golden-apple" -> Material.GOLDEN_APPLE;
+         case "crafting.enchanted-golden-apple" -> Material.ENCHANTED_GOLDEN_APPLE;
+         case "crafting.easy-anvil" -> Material.ANVIL;
+         case "easy_recipes.easy_gaps" -> Material.GOLD_INGOT;
+         case "easy_recipes.easy_cobwebs" -> Material.STRING;
+         case "rules.hide_killer" -> Material.SKELETON_SKULL;
+         case "rules.hide_killed" -> Material.PLAYER_HEAD;
+         case "rules.ban_all_tipped_arrows" -> Material.TIPPED_ARROW;
+         case "rules.ban_killing_villagers" -> Material.VILLAGER_SPAWN_EGG;
+         case "rules.infinite_restock" -> Material.EMERALD;
+         case "rules.cooldowns" -> Material.SHIELD;
+         case "rules.drops" -> Material.HOPPER;
+         case "rules.enchant_limit_bypass_items_with_custom_model_data" -> Material.ENCHANTED_BOOK;
+         case "rules.string_dupers" -> Material.TRIPWIRE_HOOK;
+         case "rules.clumps" -> Material.EXPERIENCE_BOTTLE;
+         default -> Material.BOOK;
+      };
    }
 
    @EventHandler
