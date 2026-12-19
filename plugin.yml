@@ -9,6 +9,10 @@ commands:
     description: View SMPCore help or reload plugin configuration.
     usage: /smpcore [reload]
     permission: smpcore.admin
+  ritual:
+    description: Configure altar recipes and locations.
+    usage: /ritual <create|reward|ingredient|delete|list>
+    permission: smpcore.ritual
   start:
     description: Begin the configured grace period.
     usage: /start
@@ -82,6 +86,9 @@ commands:
 permissions:
   smpcore.admin:
     description: Reload SMPCore configuration.
+    default: op
+  smpcore.ritual:
+    description: Configure and manage ritual altars.
     default: op
   smpcore.start:
     description: Start or stop the grace period.

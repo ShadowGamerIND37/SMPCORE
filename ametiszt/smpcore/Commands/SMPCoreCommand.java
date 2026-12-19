@@ -23,7 +23,7 @@ public final class SMPCoreCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 0) {
-         sender.sendMessage("§6SMPCore §7commands: §e/" + label + " reload, /start, /stopgrace, /itemlimit, /banitem, /enchant, /sckit, /settings, /worldtp, /vanish, /invsee, /endersee");
+         sender.sendMessage("§6SMPCore §7commands: §e/" + label + " reload, /start, /stopgrace, /itemlimit, /banitem, /enchant, /sckit, /settings, /ritual, /worldtp, /vanish, /invsee, /endersee, /whitelistplus, /sbroadcast, /msg, /reply");
          return true;
       }
 

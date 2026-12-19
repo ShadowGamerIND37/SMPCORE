@@ -2,9 +2,11 @@ package ametiszt.smpCore;
 
 import ametiszt.smpCore.Commands.SMPCoreCommand;
 import ametiszt.smpCore.Commands.ArchiveCommands;
+import ametiszt.smpCore.Commands.RitualCommand;
 import ametiszt.smpCore.Listeners.CraftItemListener;
 import ametiszt.smpCore.Listeners.ArchiveGameplayListener;
 import ametiszt.smpCore.Listeners.ArchiveRuleListener;
+import ametiszt.smpCore.Listeners.AltarListener;
 import ametiszt.smpCore.Listeners.EnchantItemListener;
 import ametiszt.smpCore.Listeners.EntityPickupListener;
 import ametiszt.smpCore.Listeners.EntityResurrectListener;
@@ -32,7 +34,7 @@ public final class SMPCore extends JavaPlugin {
       new Metrics(this, pluginId);
       plugin = this;
 
-      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener(), new ArchiveGameplayListener(), new ArchiveRuleListener())) {
+      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener(), new ArchiveGameplayListener(), new ArchiveRuleListener(), new AltarListener())) {
          Bukkit.getServer().getPluginManager().registerEvents(listener, this);
       }
 
@@ -50,6 +52,13 @@ public final class SMPCore extends JavaPlugin {
          SMPCoreCommand command = new SMPCoreCommand();
          pvpControl.setExecutor(command);
          pvpControl.setTabCompleter(command);
+      }
+
+      PluginCommand ritualCommand = this.getCommand("ritual");
+      if (ritualCommand != null) {
+         RitualCommand executor = new RitualCommand();
+         ritualCommand.setExecutor(executor);
+         ritualCommand.setTabCompleter(executor);
       }
 
       ArchiveCommands archiveCommands = new ArchiveCommands();

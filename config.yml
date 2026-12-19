@@ -227,3 +227,8 @@ custom_leave_sound_pitch: 1.0
 dimensions:
   allow_nether: true
   allow_end: true
+altar_enabled: true
+altarSettings:
+  blocktype: LODESTONE
+  rotationSpeed: 2
+altars: {}
