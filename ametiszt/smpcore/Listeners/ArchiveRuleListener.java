@@ -24,6 +24,8 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.EntitySpawnEvent;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -282,6 +284,22 @@ public final class ArchiveRuleListener implements Listener {
          PENDING_DEATH_DROPS.addAll(pending);
          Bukkit.getScheduler().runTaskLater(SMPCore.getPlugin(), () -> PENDING_DEATH_DROPS.removeAll(pending), 2L);
       }
+   }
+
+   @EventHandler
+   public void onExperienceOrbSpawn(EntitySpawnEvent event) {
+      if (!enabled("rules.clumps") || !(event.getEntity() instanceof ExperienceOrb orb)) return;
+      Bukkit.getScheduler().runTask(SMPCore.getPlugin(), () -> {
+         if (!orb.isValid()) return;
+         double radius = Math.max(0.25, SMPCore.getPlugin().getConfig().getDouble("rules.clump_radius", 1.0));
+         long total = orb.getExperience();
+         for (Entity entity : orb.getWorld().getNearbyEntities(orb.getLocation(), radius, radius, radius)) {
+            if (!(entity instanceof ExperienceOrb nearby) || nearby.equals(orb) || !nearby.isValid()) continue;
+            total += nearby.getExperience();
+            nearby.remove();
+         }
+         orb.setExperience((int) Math.min(Integer.MAX_VALUE, total));
+      });
    }
 
    @EventHandler(ignoreCancelled = true)

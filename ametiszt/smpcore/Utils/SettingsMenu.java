@@ -49,6 +49,7 @@ public final class SettingsMenu implements InventoryHolder, Listener {
       TOGGLES.put(41, "rules.drops");
       TOGGLES.put(42, "rules.enchant_limit_bypass_items_with_custom_model_data");
       TOGGLES.put(43, "rules.string_dupers");
+      TOGGLES.put(44, "rules.clumps");
    }
 
    private final Inventory inventory;

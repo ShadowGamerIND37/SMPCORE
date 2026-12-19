@@ -229,6 +229,8 @@ rules:
   ban_killing_villagers: false
   infinite_restock: false
   string_dupers: false
+  clumps: false
+  clump_radius: 1.0
   cooldowns: false
   shield_cooldown: 5
   ender_pearl: 1.0
