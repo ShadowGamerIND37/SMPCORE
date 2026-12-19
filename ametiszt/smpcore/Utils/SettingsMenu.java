@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -97,6 +99,8 @@ public final class SettingsMenu implements InventoryHolder, Listener {
          boolean enabled = config.getBoolean(path, false);
          ItemStack item = new ItemStack(iconFor(path));
          ItemMeta meta = item.getItemMeta();
+         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES);
+         if (enabled) meta.addEnchant(Enchantment.UNBREAKING, 1, true);
          meta.setDisplayName((enabled ? "§a§l[ON] " : "§c§l[OFF] ") + displayName(path));
          meta.setLore(List.of(
             "§7" + description(path),
