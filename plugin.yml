@@ -6,11 +6,76 @@ website: smpcore.com
 api-version: '1.21'
 commands:
   smpcore:
-    description: View SMPCore help or reload the plugin configuration.
+    description: View SMPCore help or reload plugin configuration.
     usage: /smpcore [reload]
     permission: smpcore.admin
-    permission-message: "§cYou don't have permission to use this command."
+  msg:
+    description: Send a private message to a player.
+    usage: /msg <player> <message>
+    aliases: [tell, whisper]
+    permission: smpcore.message
+  reply:
+    description: Reply to the last private message.
+    usage: /reply <message>
+    aliases: [r]
+    permission: smpcore.message
+  sbroadcast:
+    description: Broadcast a server message.
+    usage: /sbroadcast <message>
+    permission: smpcore.broadcast
+  worldtp:
+    description: Teleport to a loaded world's spawn.
+    usage: /worldtp <world>
+    permission: smpcore.worldtp
+  vanish:
+    description: Toggle visibility to other players.
+    usage: /vanish
+    permission: smpcore.vanish
+  invsee:
+    description: View an online player's inventory.
+    usage: /invsee <player>
+    permission: smpcore.invsee
+  endersee:
+    description: View an online player's ender chest.
+    usage: /endersee <player>
+    permission: smpcore.endersee
+  setcustomspawn:
+    description: Save the custom spawn at your current location.
+    usage: /setcustomspawn
+    permission: smpcore.setspawn
+  setrespawnspawn:
+    description: Save the custom respawn location at your current location.
+    usage: /setrespawnspawn
+    permission: smpcore.setspawn
+  whitelistplus:
+    description: Add or remove a player from the server whitelist.
+    usage: /whitelistplus <add|remove> <player>
+    permission: smpcore.whitelist
 permissions:
   smpcore.admin:
-    description: Allows use of SMPCore administrative commands.
+    description: Reload SMPCore configuration.
+    default: op
+  smpcore.message:
+    description: Send and reply to private messages.
+    default: true
+  smpcore.broadcast:
+    description: Broadcast messages using SMPCore.
+    default: op
+  smpcore.worldtp:
+    description: Teleport between worlds.
+    default: op
+  smpcore.vanish:
+    description: Toggle vanish.
+    default: op
+  smpcore.invsee:
+    description: Inspect player inventories.
+    default: op
+  smpcore.endersee:
+    description: Inspect player ender chests.
+    default: op
+  smpcore.setspawn:
+    description: Set SMPCore custom spawn locations.
+    default: op
+  smpcore.whitelist:
+    description: Manage the server whitelist using SMPCore.
     default: op
