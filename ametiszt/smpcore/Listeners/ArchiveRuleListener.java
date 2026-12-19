@@ -159,13 +159,15 @@ public final class ArchiveRuleListener implements Listener {
    }
 
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-   public void onVillagerDamage(EntityDamageByEntityEvent event) {
+   public void onVillagerDamage(EntityDamageEvent event) {
       if (!enabled("rules.ban_killing_villagers") || !(event.getEntity() instanceof org.bukkit.entity.Villager)) return;
-      Entity damager = event.getDamager();
-      if (damager instanceof org.bukkit.entity.Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
-         damager = shooter;
+      if (event instanceof EntityDamageByEntityEvent byEntity) {
+         Entity damager = byEntity.getDamager();
+         if (damager instanceof org.bukkit.entity.Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            damager = shooter;
+         }
+         if (damager instanceof org.bukkit.entity.Zombie) return;
       }
-      if (damager instanceof org.bukkit.entity.Zombie || damager instanceof org.bukkit.entity.ZombieVillager) return;
       event.setCancelled(true);
    }
 
