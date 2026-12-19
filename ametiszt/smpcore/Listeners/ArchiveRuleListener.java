@@ -27,6 +27,8 @@ import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -94,8 +96,23 @@ public final class ArchiveRuleListener implements Listener {
       if (!(event.getEntity() instanceof Arrow arrow)) return;
       PotionType baseType = arrow.getBasePotionType();
       boolean banned = enabled("rules.ban_all_tipped_arrows") && (baseType != null || !arrow.getCustomEffects().isEmpty());
-      if (banned || isTippedPotionBanned(baseType == null ? null : baseType.name(),
+      boolean strongPotion = enabled("rules.ban_tier_2_potions") && baseType != null && baseType.name().startsWith("STRONG_");
+      if (strongPotion || banned || isTippedPotionBanned(baseType == null ? null : baseType.name(),
          arrow.getCustomEffects().stream().map(effect -> effect.getType().getKey().getKey()).toList())) {
+         event.setCancelled(true);
+      }
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onLingeringPotionApply(AreaEffectCloudApplyEvent event) {
+      if (!enabled("rules.ban_tier_2_potions")) return;
+      PotionType type = event.getEntity().getBasePotionType();
+      if (type != null && type.name().startsWith("STRONG_")) event.setCancelled(true);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onPotionSplash(PotionSplashEvent event) {
+      if (enabled("rules.ban_tier_2_potions") && isStrongPotion(event.getPotion().getItem())) {
          event.setCancelled(true);
       }
    }
@@ -146,13 +163,10 @@ public final class ArchiveRuleListener implements Listener {
    @EventHandler(ignoreCancelled = true)
    public void onConsume(PlayerItemConsumeEvent event) {
       ItemStack item = event.getItem();
-      if (enabled("rules.ban_tier_2_potions") && item.getItemMeta() instanceof PotionMeta potionMeta) {
-         PotionType type = potionMeta.getBasePotionType();
-         if (type != null && type.name().startsWith("STRONG_")) {
-            event.setCancelled(true);
-            event.getPlayer().sendMessage("§cTier II potions are disabled by the server.");
-            return;
-         }
+      if (enabled("rules.ban_tier_2_potions") && isStrongPotion(item)) {
+         event.setCancelled(true);
+         event.getPlayer().sendMessage("§cTier II potions are disabled by the server.");
+         return;
       }
       if (item.getType() == Material.GOLDEN_APPLE || item.getType() == Material.ENCHANTED_GOLDEN_APPLE) {
          applyGoldenHeadEffects(event.getPlayer(), item.getType());
@@ -343,6 +357,12 @@ public final class ArchiveRuleListener implements Listener {
       String message = SMPCore.getPlugin().getConfig().getString("vanish_leave_message", "");
       if (message != null && !message.isEmpty()) event.setQuitMessage(message.replace("<player>", event.getPlayer().getName()));
       playConfiguredSound(event.getPlayer(), "custom_leave_sound", "custom_leave_sound_pitch");
+   }
+
+   private static boolean isStrongPotion(ItemStack stack) {
+      if (stack == null || !(stack.getItemMeta() instanceof PotionMeta meta)) return false;
+      PotionType type = meta.getBasePotionType();
+      return type != null && type.name().startsWith("STRONG_");
    }
 
    private static boolean isTippedPotionBanned(String baseType, List<String> customEffects) {
