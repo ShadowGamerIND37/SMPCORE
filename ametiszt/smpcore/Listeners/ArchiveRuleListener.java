@@ -2,6 +2,9 @@ package ametiszt.smpCore.Listeners;
 
 import ametiszt.smpCore.SMPCore;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Arrow;
@@ -19,6 +22,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -32,6 +36,20 @@ import org.bukkit.potion.PotionType;
 
 /** Readable ports of the archive's configurable world, crafting and combat rules. */
 public final class ArchiveRuleListener implements Listener {
+   private static final List<PendingDeathDrop> PENDING_DEATH_DROPS = new ArrayList<>();
+
+   private static final class PendingDeathDrop {
+      private final org.bukkit.Location location;
+      private final ItemStack stack;
+      private int remaining;
+
+      private PendingDeathDrop(org.bukkit.Location location, ItemStack stack) {
+         this.location = location.clone();
+         this.stack = stack.clone();
+         this.remaining = stack.getAmount();
+      }
+   }
+
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
    public void onCraft(CraftItemEvent event) {
       Material result = event.getRecipe().getResult().getType();
@@ -194,9 +212,27 @@ public final class ArchiveRuleListener implements Listener {
       }
       playDeathSound(victim);
       if (enabled("rules.drops")) {
-         Bukkit.getScheduler().runTask(SMPCore.getPlugin(), () -> event.getEntity().getWorld().getEntitiesByClass(Item.class).stream()
-            .filter(item -> item.getTicksLived() < 2 && item.getLocation().distanceSquared(event.getEntity().getLocation()) < 16)
-            .forEach(item -> item.setUnlimitedLifetime(true)));
+         List<PendingDeathDrop> pending = event.getDrops().stream()
+            .filter(stack -> stack != null && !stack.getType().isAir())
+            .map(stack -> new PendingDeathDrop(victim.getLocation(), stack)).toList();
+         PENDING_DEATH_DROPS.addAll(pending);
+         Bukkit.getScheduler().runTaskLater(SMPCore.getPlugin(), () -> PENDING_DEATH_DROPS.removeAll(pending), 2L);
+      }
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onDeathDropSpawn(ItemSpawnEvent event) {
+      Item spawned = event.getEntity();
+      Iterator<PendingDeathDrop> iterator = PENDING_DEATH_DROPS.iterator();
+      while (iterator.hasNext()) {
+         PendingDeathDrop pending = iterator.next();
+         if (!pending.location.getWorld().equals(spawned.getWorld())
+            || pending.location.distanceSquared(spawned.getLocation()) > 16
+            || !pending.stack.isSimilar(spawned.getItemStack())) continue;
+         spawned.setUnlimitedLifetime(true);
+         pending.remaining -= spawned.getItemStack().getAmount();
+         if (pending.remaining <= 0) iterator.remove();
+         return;
       }
    }
 
