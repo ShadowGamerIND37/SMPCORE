@@ -5,10 +5,8 @@ import java.util.Locale;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TNTMinecart;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -129,12 +127,6 @@ public final class ArchiveRuleListener implements Listener {
       String message = SMPCore.getPlugin().getConfig().getString("vanish_leave_message", "");
       if (message != null && !message.isEmpty()) event.setQuitMessage(message.replace("<player>", event.getPlayer().getName()));
       playConfiguredSound(event.getPlayer(), "custom_leave_sound", "custom_leave_sound_pitch");
-   }
-
-   @EventHandler(ignoreCancelled = true)
-   public void onMinecartPrime(org.bukkit.event.vehicle.VehicleDestroyEvent event) {
-      Entity vehicle = event.getVehicle();
-      if (vehicle instanceof TNTMinecart && enabled("rules.ban_carts")) event.setCancelled(true);
    }
 
    private static boolean isBanned(ItemStack stack) {
