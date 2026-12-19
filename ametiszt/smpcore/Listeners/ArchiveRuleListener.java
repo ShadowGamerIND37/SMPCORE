@@ -167,14 +167,37 @@ public final class ArchiveRuleListener implements Listener {
    @EventHandler
    public void onPlayerDeath(PlayerDeathEvent event) {
       String configured = SMPCore.getPlugin().getConfig().getString("death_message");
+      Player victim = event.getEntity();
+      Player killerPlayer = victim.getKiller();
+      String killer = killerPlayer == null ? "" : killerPlayer.getName();
       if (configured != null) {
-         String killer = event.getEntity().getKiller() == null ? "" : event.getEntity().getKiller().getName();
-         event.setDeathMessage(configured.replace("<victim>", event.getEntity().getName()).replace("<attacker>", killer));
+         event.setDeathMessage(configured.replace("<victim>", victim.getName()).replace("<attacker>", killer));
+      } else if (event.getDeathMessage() != null) {
+         String death = event.getDeathMessage();
+         if (enabled("rules.hide_killed")) death = death.replace(victim.getName(), "???");
+         if (killerPlayer != null && enabled("rules.hide_killer")) death = death.replace(killerPlayer.getName(), "???");
+         event.setDeathMessage(death);
       }
+      playDeathSound(victim);
       if (enabled("rules.drops")) {
          Bukkit.getScheduler().runTask(SMPCore.getPlugin(), () -> event.getEntity().getWorld().getEntitiesByClass(Item.class).stream()
             .filter(item -> item.getTicksLived() < 2 && item.getLocation().distanceSquared(event.getEntity().getLocation()) < 16)
             .forEach(item -> item.setUnlimitedLifetime(true)));
+      }
+   }
+
+   private static void playDeathSound(Player player) {
+      String configured = SMPCore.getPlugin().getConfig().getString("death_sound", "");
+      if (configured == null || configured.isBlank()) return;
+      String soundName = configured;
+      int namespace = soundName.indexOf(':');
+      if (namespace >= 0) soundName = soundName.substring(namespace + 1);
+      try {
+         Sound sound = Sound.valueOf(soundName.replace('.', '_').toUpperCase(Locale.ROOT));
+         float pitch = (float) SMPCore.getPlugin().getConfig().getDouble("death_sound_pitch", 1.0);
+         player.getWorld().playSound(player.getLocation(), sound, 1.0F, pitch);
+      } catch (IllegalArgumentException exception) {
+         SMPCore.getPlugin().getLogger().warning("Invalid death_sound setting: " + configured);
       }
    }
 

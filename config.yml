@@ -214,6 +214,8 @@ rules:
   ban_bed_bombing: false
   extra_damage: 0
   drops: false
+  hide_killer: false
+  hide_killed: false
   death_message: null
   ban_all_tipped_arrows: false
   shield_cooldown: 5
@@ -249,3 +251,8 @@ goldenhead:
   absorption_duration: 120
   regeneration_duration: 10
   regeneration_amplifier: 2
+death_sound: "ENTITY_PLAYER_DEATH"
+death_sound_pitch: 1.0
+easy_recipes:
+  easy_gaps: false
+  easy_cobwebs: false

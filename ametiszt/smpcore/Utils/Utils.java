@@ -258,9 +258,13 @@ public class Utils {
       NamespacedKey eGapKey = new NamespacedKey(SMPCore.getPlugin(), "e_gap");
       NamespacedKey easyGapKey = new NamespacedKey(SMPCore.getPlugin(), "easy_gap");
       NamespacedKey easyAnvilKey = new NamespacedKey(SMPCore.getPlugin(), "easy_anvil");
+      NamespacedKey archiveGapKey = new NamespacedKey(SMPCore.getPlugin(), "archive_easy_gap");
+      NamespacedKey easyCobwebKey = new NamespacedKey(SMPCore.getPlugin(), "easy_cobweb");
       Bukkit.removeRecipe(eGapKey);
       Bukkit.removeRecipe(easyGapKey);
       Bukkit.removeRecipe(easyAnvilKey);
+      Bukkit.removeRecipe(archiveGapKey);
+      Bukkit.removeRecipe(easyCobwebKey);
       if (Config.getBoolean("crafting.enable", false)) {
          if (Config.getBoolean("crafting.enchanted-golden-apple", false)) {
             ShapedRecipe eGap = new ShapedRecipe(eGapKey, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE));
@@ -271,7 +275,6 @@ public class Utils {
          }
 
          if (Config.getBoolean("crafting.easy-golden-apple", false)) {
-            Bukkit.removeRecipe(NamespacedKey.minecraft("golden_apple"));
             ShapedRecipe easyGap = new ShapedRecipe(easyGapKey, new ItemStack(Material.GOLDEN_APPLE));
             easyGap.shape(new String[]{" G ", "GAG", " G "});
             easyGap.setIngredient('G', Material.GOLD_INGOT);
@@ -280,7 +283,6 @@ public class Utils {
          }
 
          if (Config.getBoolean("crafting.easy-anvil", false)) {
-            Bukkit.removeRecipe(NamespacedKey.minecraft("anvil"));
             ShapedRecipe easyAnvil = new ShapedRecipe(easyAnvilKey, new ItemStack(Material.ANVIL));
             easyAnvil.shape(new String[]{"III", " B ", "III"});
             easyAnvil.setIngredient('I', Material.IRON_INGOT);
@@ -288,6 +290,21 @@ public class Utils {
             Bukkit.addRecipe(easyAnvil);
          }
 
+      }
+
+      if (Config.getBoolean("easy_recipes.easy_gaps", false)) {
+         ShapedRecipe easyGap = new ShapedRecipe(archiveGapKey, new ItemStack(Material.GOLDEN_APPLE));
+         easyGap.shape(" G ", "GAG", " G ");
+         easyGap.setIngredient('G', Material.GOLD_INGOT);
+         easyGap.setIngredient('A', Material.APPLE);
+         Bukkit.addRecipe(easyGap);
+      }
+
+      if (Config.getBoolean("easy_recipes.easy_cobwebs", false)) {
+         ShapedRecipe easyCobweb = new ShapedRecipe(easyCobwebKey, new ItemStack(Material.COBWEB));
+         easyCobweb.shape("SSS", "SSS", "SSS");
+         easyCobweb.setIngredient('S', Material.STRING);
+         Bukkit.addRecipe(easyCobweb);
       }
    }
 }
