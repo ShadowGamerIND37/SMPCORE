@@ -6,7 +6,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.EnderCrystal;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -149,7 +148,7 @@ public final class ArchiveRuleListener implements Listener {
       else if (event instanceof EntityDamageByEntityEvent byEntity) {
          Entity damager = byEntity.getDamager();
          if (damager instanceof EnderCrystal) key = "rules.crystal_damage_limiter";
-         else if (damager.getType() == EntityType.MINECART_TNT) key = "rules.cart_damage_limiter";
+         else if (damager.getType().name().contains("MINECART") && damager.getType().name().contains("TNT")) key = "rules.cart_damage_limiter";
          else if (damager instanceof TNTPrimed) key = "rules.tnt_damage_limiter";
          else if (damager instanceof Arrow) key = "rules.arrow_damage_limiter";
       }
