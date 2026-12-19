@@ -250,7 +250,9 @@ public final class ArchiveRuleListener implements Listener {
 
    private static void applyGoldenHeadEffects(Player player, Material consumed) {
       var config = SMPCore.getPlugin().getConfig();
-      int cooldown = Math.max(0, config.getInt("goldenhead.cooldown", 10));
+      int configuredGapCooldown = config.getInt("rules.gap", 0);
+      int cooldown = Math.max(0, config.getBoolean("rules.cooldowns", false) && configuredGapCooldown > 0
+         ? configuredGapCooldown : config.getInt("goldenhead.cooldown", 10));
       if (cooldown > 0) Bukkit.getScheduler().runTaskLater(SMPCore.getPlugin(),
          () -> player.setCooldown(consumed, cooldown * 20), 1L);
       Bukkit.getScheduler().runTask(SMPCore.getPlugin(), () -> {
