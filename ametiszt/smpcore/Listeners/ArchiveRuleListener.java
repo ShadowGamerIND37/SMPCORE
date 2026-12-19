@@ -56,10 +56,7 @@ public final class ArchiveRuleListener implements Listener {
 
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
    public void onCraft(CraftItemEvent event) {
-      Material result = event.getRecipe().getResult().getType();
-      if (result == Material.MACE && enabled("rules.ban_mace")) event.setCancelled(true);
-      if (result == Material.ENDER_PEARL && enabled("rules.ban_pearls")) event.setCancelled(true);
-      if (result == Material.TIPPED_ARROW && enabled("rules.ban_all_tipped_arrows")) event.setCancelled(true);
+      if (isBanned(event.getRecipe().getResult())) event.setCancelled(true);
    }
 
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -90,8 +87,13 @@ public final class ArchiveRuleListener implements Listener {
 
    @EventHandler(ignoreCancelled = true)
    public void onProjectileLaunch(ProjectileLaunchEvent event) {
-      if (!enabled("rules.ban_all_tipped_arrows") || !(event.getEntity() instanceof Arrow arrow)) return;
-      if (arrow.getBasePotionType() != null || !arrow.getCustomEffects().isEmpty()) event.setCancelled(true);
+      if (!(event.getEntity() instanceof Arrow arrow)) return;
+      PotionType baseType = arrow.getBasePotionType();
+      boolean banned = enabled("rules.ban_all_tipped_arrows") && (baseType != null || !arrow.getCustomEffects().isEmpty());
+      if (banned || isTippedPotionBanned(baseType == null ? null : baseType.name(),
+         arrow.getCustomEffects().stream().map(effect -> effect.getType().getKey().getKey()).toList())) {
+         event.setCancelled(true);
+      }
    }
 
    @EventHandler(ignoreCancelled = true)
@@ -304,11 +306,25 @@ public final class ArchiveRuleListener implements Listener {
       playConfiguredSound(event.getPlayer(), "custom_leave_sound", "custom_leave_sound_pitch");
    }
 
+   private static boolean isTippedPotionBanned(String baseType, List<String> customEffects) {
+      List<String> banned = SMPCore.getPlugin().getConfig().getStringList("banned-tipped");
+      if (banned.stream().anyMatch(value -> value.equalsIgnoreCase("ALL"))) return true;
+      if (baseType != null && banned.stream().anyMatch(value -> value.equalsIgnoreCase(baseType))) return true;
+      return customEffects.stream().anyMatch(effect -> banned.stream().anyMatch(value -> value.equalsIgnoreCase(effect)));
+   }
+
    private static boolean isBanned(ItemStack stack) {
       if (stack == null || stack.getType().isAir()) return false;
       Material type = stack.getType();
-      return enabled("rules.ban_all_tipped_arrows") && type == Material.TIPPED_ARROW
-         || enabled("rules.ban_netherite") && type.name().startsWith("NETHERITE_")
+      if (type == Material.TIPPED_ARROW) {
+         if (enabled("rules.ban_all_tipped_arrows")) return true;
+         if (stack.getItemMeta() instanceof PotionMeta meta) {
+            PotionType baseType = meta.getBasePotionType();
+            if (isTippedPotionBanned(baseType == null ? null : baseType.name(),
+               meta.getCustomEffects().stream().map(effect -> effect.getType().getKey().getKey()).toList())) return true;
+         }
+      }
+      return enabled("rules.ban_netherite") && type.name().startsWith("NETHERITE_")
          || enabled("rules.ban_mace") && type == Material.MACE
          || enabled("rules.ban_pearls") && type == Material.ENDER_PEARL
          || enabled("rules.ban_crystal_pvp") && type == Material.END_CRYSTAL

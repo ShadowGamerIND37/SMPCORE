@@ -269,3 +269,4 @@ easy_recipes:
 whitelist: []
 banned-items: []
 banned-effects: []
+banned-tipped: []
