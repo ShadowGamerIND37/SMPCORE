@@ -49,6 +49,12 @@ public final class SMPCore extends JavaPlugin {
       Utils.loadCraftingRecipes();
       Utils.loadDisabledPotions();
       Utils.loadPotionLimits();
+      if (getConfig().getBoolean("heavy.item_limit_enabled", true)
+         && getConfig().getBoolean("heavy.continuous_item_limit", true)) {
+         long interval = Math.max(1L, getConfig().getLong("heavy.item_limit_check_interval", 20L));
+         Bukkit.getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers()
+            .forEach(Utils::enforceInventoryItemLimits), interval, interval);
+      }
       PluginCommand pvpControl = this.getCommand("smpcore");
       if (pvpControl != null) {
          SMPCoreCommand command = new SMPCoreCommand();

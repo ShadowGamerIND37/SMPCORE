@@ -278,3 +278,7 @@ whitelist: []
 banned-items: []
 banned-effects: []
 banned-tipped: []
+heavy:
+  item_limit_enabled: true
+  continuous_item_limit: true
+  item_limit_check_interval: 20

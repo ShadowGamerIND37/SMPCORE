@@ -154,6 +154,15 @@ public class Utils {
       }
    }
 
+   public static void enforceInventoryItemLimits(Player player) {
+      if (player.getGameMode() == org.bukkit.GameMode.CREATIVE
+         && Config.getBoolean("settings.bypass-restrictions-in-creative-mode", true)) return;
+      for (Material disabled : disabledItem) player.getInventory().remove(disabled);
+      for (ItemStack content : player.getInventory().getStorageContents()) {
+         if (content != null && itemLimits.containsKey(content.getType())) enforceItemRules(content, player);
+      }
+   }
+
    public static void enforceItemRules(ItemStack item, Player player) {
       Material material = item.getType();
       Inventory inventory = player.getInventory();
@@ -178,10 +187,10 @@ public class Utils {
                   int amount = content.getAmount();
                   if (amount <= toRemove) {
                      toRemove -= amount;
-                     location.getWorld().dropItem(location, content);
+                     location.getWorld().dropItemNaturally(location, content.clone());
                      content.setAmount(0);
                   } else {
-                     ItemStack toDrop = item.clone();
+                     ItemStack toDrop = content.clone();
                      toDrop.setAmount(toRemove);
                      location.getWorld().dropItem(location, toDrop);
                      amount -= toRemove;
