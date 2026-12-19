@@ -127,6 +127,9 @@ public final class ArchiveRuleListener implements Listener {
       } else if (item == Material.TRIDENT) {
          int seconds = config.getInt("rules.trident", 0);
          if (seconds > 0) event.setCooldown(seconds * 20);
+      } else if (item == Material.MACE) {
+         int seconds = config.getInt("rules.mace", 0);
+         if (seconds > 0) event.setCooldown(seconds * 20);
       }
    }
 
