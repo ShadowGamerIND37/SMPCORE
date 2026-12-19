@@ -31,6 +31,8 @@ import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
 import io.papermc.paper.event.player.PlayerItemCooldownEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantInventory;
@@ -94,6 +96,25 @@ public final class ArchiveRuleListener implements Listener {
          arrow.getCustomEffects().stream().map(effect -> effect.getType().getKey().getKey()).toList())) {
          event.setCancelled(true);
       }
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onPistonExtend(BlockPistonExtendEvent event) {
+      if (enabled("rules.string_dupers") && event.getBlocks().stream().anyMatch(ArchiveRuleListener::isTripwireBlock)) {
+         event.setCancelled(true);
+      }
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onPistonRetract(BlockPistonRetractEvent event) {
+      if (enabled("rules.string_dupers") && event.getBlocks().stream().anyMatch(ArchiveRuleListener::isTripwireBlock)) {
+         event.setCancelled(true);
+      }
+   }
+
+   private static boolean isTripwireBlock(org.bukkit.block.Block block) {
+      Material material = block.getType();
+      return material == Material.TRIPWIRE || material == Material.TRIPWIRE_HOOK;
    }
 
    @EventHandler(ignoreCancelled = true)
