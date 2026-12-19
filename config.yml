@@ -218,6 +218,7 @@ rules:
   hide_killed: false
   death_message: null
   ban_all_tipped_arrows: false
+  ban_killing_villagers: false
   shield_cooldown: 5
   ender_pearl: 1.0
   wind_charge: 0.5
