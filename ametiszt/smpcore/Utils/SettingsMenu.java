@@ -254,10 +254,14 @@ public final class SettingsMenu implements InventoryHolder, Listener {
       if (!(event.getWhoClicked() instanceof Player player)) return;
       String path = TOGGLES.get(event.getRawSlot());
       if (path == null || event.getRawSlot() >= event.getView().getTopInventory().getSize()) return;
-      var config = SMPCore.getPlugin().getConfig();
-      config.set(path, !config.getBoolean(path, false));
-      SMPCore.getPlugin().saveConfig();
+      var plugin = SMPCore.getPlugin();
+      var config = plugin.getConfig();
+      boolean enabled = !config.getBoolean(path, false);
+      config.set(path, enabled);
+      plugin.saveConfig();
       if (path.startsWith("crafting.") || path.startsWith("easy_recipes.")) Utils.loadCraftingRecipes();
+      player.playSound(player.getLocation(), enabled ? org.bukkit.Sound.UI_BUTTON_CLICK : org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, enabled ? 1.25f : 0.8f);
+      player.sendMessage("§6SMPCore §8» " + displayName(path) + " §7is now " + (enabled ? "§aON" : "§cOFF") + "§7.");
       open(player);
    }
 
