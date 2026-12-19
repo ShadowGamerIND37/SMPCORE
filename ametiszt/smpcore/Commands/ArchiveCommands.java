@@ -277,7 +277,8 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
                sender.sendMessage("§aThe configured whitelist is now active.");
             } else if (args[0].equalsIgnoreCase("stop")) {
                for (org.bukkit.OfflinePlayer player : Bukkit.getWhitelistedPlayers()) player.setWhitelisted(false);
-               sender.sendMessage("§eAll player whitelist entries have been cleared.");
+               Bukkit.setWhitelist(false);
+               sender.sendMessage("§eThe whitelist has been cleared and disabled.");
             } else {
                return usage(sender, "/whitelistplus <start|stop>");
             }

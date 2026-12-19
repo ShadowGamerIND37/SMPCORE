@@ -39,6 +39,9 @@ public final class SettingsMenu implements InventoryHolder, Listener {
       TOGGLES.put(31, "crafting.easy-anvil");
       TOGGLES.put(32, "easy_recipes.easy_gaps");
       TOGGLES.put(33, "easy_recipes.easy_cobwebs");
+      TOGGLES.put(34, "rules.hide_killer");
+      TOGGLES.put(35, "rules.hide_killed");
+      TOGGLES.put(36, "rules.ban_all_tipped_arrows");
    }
 
    private final Inventory inventory;

@@ -37,6 +37,7 @@ public final class ArchiveRuleListener implements Listener {
       Material result = event.getRecipe().getResult().getType();
       if (result == Material.MACE && enabled("rules.ban_mace")) event.setCancelled(true);
       if (result == Material.ENDER_PEARL && enabled("rules.ban_pearls")) event.setCancelled(true);
+      if (result == Material.TIPPED_ARROW && enabled("rules.ban_all_tipped_arrows")) event.setCancelled(true);
    }
 
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -218,7 +219,8 @@ public final class ArchiveRuleListener implements Listener {
    private static boolean isBanned(ItemStack stack) {
       if (stack == null || stack.getType().isAir()) return false;
       Material type = stack.getType();
-      return enabled("rules.ban_netherite") && type.name().startsWith("NETHERITE_")
+      return enabled("rules.ban_all_tipped_arrows") && type == Material.TIPPED_ARROW
+         || enabled("rules.ban_netherite") && type.name().startsWith("NETHERITE_")
          || enabled("rules.ban_mace") && type == Material.MACE
          || enabled("rules.ban_pearls") && type == Material.ENDER_PEARL
          || enabled("rules.ban_crystal_pvp") && type == Material.END_CRYSTAL
