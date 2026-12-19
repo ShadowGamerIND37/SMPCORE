@@ -18,6 +18,7 @@ import ametiszt.smpCore.Listeners.PlayerInteractListener;
 import ametiszt.smpCore.Listeners.PrepareAnvilListener;
 import ametiszt.smpCore.Utils.Messages;
 import ametiszt.smpCore.Utils.Utils;
+import ametiszt.smpCore.Utils.SettingsMenu;
 import ametiszt.smpcore.libs.bstats.bukkit.Metrics;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
@@ -35,7 +36,7 @@ public final class SMPCore extends JavaPlugin {
       new Metrics(this, pluginId);
       plugin = this;
 
-      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener(), new ArchiveGameplayListener(), new ArchiveRuleListener(), new AltarListener(), new AfkProtectionListener())) {
+      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener(), new ArchiveGameplayListener(), new ArchiveRuleListener(), new AltarListener(), new AfkProtectionListener(), new SettingsMenu())) {
          Bukkit.getServer().getPluginManager().registerEvents(listener, this);
       }
 

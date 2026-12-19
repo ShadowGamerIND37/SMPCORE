@@ -3,6 +3,7 @@ package ametiszt.smpCore.Commands;
 import ametiszt.smpCore.SMPCore;
 import ametiszt.smpCore.Listeners.ArchiveGameplayListener;
 import ametiszt.smpCore.Utils.Utils;
+import ametiszt.smpCore.Utils.SettingsMenu;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
@@ -163,8 +164,9 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
             return true;
          }
          case "settings" -> {
-            if (args.length == 0) {
-               sender.sendMessage("§6SMPCore settings: grace=" + ArchiveGameplayListener.isGraceActive()
+            if (args.length == 0 || (args.length == 1 && args[0].equalsIgnoreCase("menu"))) {
+               if (sender instanceof Player player) SettingsMenu.open(player);
+               else sender.sendMessage("SMPCore settings: grace=" + ArchiveGameplayListener.isGraceActive()
                   + ", item limits=" + Utils.itemLimits.size() + ", banned items=" + Utils.disabledItem.size());
                return true;
             }
