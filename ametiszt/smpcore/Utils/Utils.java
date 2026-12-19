@@ -63,6 +63,15 @@ public class Utils {
          }
 
       }
+      for (String legacyName : Set.of("SHARPNESS", "PROTECTION")) {
+         String path = "rules." + legacyName.toLowerCase(java.util.Locale.ROOT);
+         if (!SMPCore.getPlugin().getConfig().contains(path)) continue;
+         Enchantment enchantment = Enchantment.getByName(legacyName);
+         if (enchantment != null) {
+            int configuredLimit = Math.max(0, SMPCore.getPlugin().getConfig().getInt(path));
+            enchantLimits.merge(enchantment, configuredLimit, Math::min);
+         }
+      }
    }
 
    public static void loadDisabledEnchants() {

@@ -202,6 +202,8 @@ config:
   start_commands: []
 rules:
   mace_damage_limiter: 0
+  sharpness: 5
+  protection: 4
   pvp: true
   combat_system: true
   naked_protection: false
