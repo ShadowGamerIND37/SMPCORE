@@ -6,6 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
+import org.bukkit.scheduler.BukkitTask;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -19,6 +25,8 @@ import org.bukkit.projectiles.ProjectileSource;
 /** Implements core grace-period and combat-tag behavior from the archive's gameplay settings. */
 public final class ArchiveGameplayListener implements Listener {
    private static final Map<UUID, Long> COMBAT_UNTIL = new HashMap<>();
+   private static final Map<UUID, BossBar> COMBAT_BARS = new HashMap<>();
+   private static final Map<UUID, BukkitTask> COMBAT_BAR_TASKS = new HashMap<>();
    private static boolean graceActive;
    private static long graceGeneration;
 
@@ -30,6 +38,10 @@ public final class ArchiveGameplayListener implements Listener {
       graceActive = false;
       graceGeneration++;
       COMBAT_UNTIL.clear();
+      COMBAT_BAR_TASKS.values().forEach(BukkitTask::cancel);
+      COMBAT_BAR_TASKS.clear();
+      COMBAT_BARS.values().forEach(BossBar::removeAll);
+      COMBAT_BARS.clear();
    }
 
    public static boolean startGrace() {
@@ -101,14 +113,16 @@ public final class ArchiveGameplayListener implements Listener {
          COMBAT_UNTIL.put(attacker.getUniqueId(), expiry);
          String tag = SMPCore.getPlugin().getConfig().getString("rules.combat_message", "§cYou are now in combat for §f§l<combat_time>");
          String rendered = tag.replace("<combat_time>", seconds + "s");
-         attacker.sendMessage(rendered);
-         victim.sendMessage(rendered);
+         presentCombatTag(attacker, rendered, seconds);
+         presentCombatTag(victim, rendered, seconds);
       }
    }
 
    @EventHandler
    public void onQuit(PlayerQuitEvent event) {
-      Long expiry = COMBAT_UNTIL.remove(event.getPlayer().getUniqueId());
+      Player player = event.getPlayer();
+      clearCombatDisplay(player.getUniqueId());
+      Long expiry = COMBAT_UNTIL.remove(player.getUniqueId());
       if (expiry == null || expiry <= System.currentTimeMillis()) return;
       String mode = SMPCore.getPlugin().getConfig().getString("config.combat_log_mode", "ANNOUNCE");
       if ("KILL".equalsIgnoreCase(mode)) {
@@ -116,6 +130,49 @@ public final class ArchiveGameplayListener implements Listener {
       } else {
          Bukkit.broadcastMessage("§c" + event.getPlayer().getName() + " logged out while in combat.");
       }
+   }
+
+   private static void presentCombatTag(Player player, String message, int seconds) {
+      var config = SMPCore.getPlugin().getConfig();
+      String mode = config.getString("config.combat_display", "CHAT").toUpperCase(java.util.Locale.ROOT);
+      switch (mode) {
+         case "NONE" -> { }
+         case "ACTIONBAR" -> player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(message));
+         case "WEAPON_COOLDOWN" -> {
+            Material held = player.getInventory().getItemInMainHand().getType();
+            if (!held.isAir()) player.setCooldown(held, Math.max(1, seconds) * 20);
+         }
+         case "BOSSBAR" -> showCombatBossBar(player, message, seconds);
+         default -> player.sendMessage(message);
+      }
+   }
+
+   private static void showCombatBossBar(Player player, String message, int seconds) {
+      UUID id = player.getUniqueId();
+      BossBar bar = COMBAT_BARS.computeIfAbsent(id, ignored -> Bukkit.createBossBar(message, BarColor.RED, BarStyle.SOLID));
+      bar.setTitle(message);
+      if (!bar.getPlayers().contains(player)) bar.addPlayer(player);
+      BukkitTask previous = COMBAT_BAR_TASKS.remove(id);
+      if (previous != null) previous.cancel();
+      COMBAT_BAR_TASKS.put(id, Bukkit.getScheduler().runTaskTimer(SMPCore.getPlugin(), () -> {
+         Long expires = COMBAT_UNTIL.get(id);
+         long remaining = expires == null ? 0 : expires - System.currentTimeMillis();
+         if (remaining <= 0 || !player.isOnline()) {
+            clearCombatDisplay(id);
+            return;
+         }
+         int maxSeconds = Math.max(1, SMPCore.getPlugin().getConfig().getInt("config.combat_tag_time", seconds));
+         bar.setProgress(Math.max(0.0, Math.min(1.0, remaining / (maxSeconds * 1000.0))));
+         String template = SMPCore.getPlugin().getConfig().getString("rules.combat_message", "§cIn combat: <combat_time>");
+         bar.setTitle(template.replace("<combat_time>", Math.max(1, (int) Math.ceil(remaining / 1000.0)) + "s"));
+      }, 0L, 20L));
+   }
+
+   private static void clearCombatDisplay(UUID id) {
+      BukkitTask task = COMBAT_BAR_TASKS.remove(id);
+      if (task != null) task.cancel();
+      BossBar bar = COMBAT_BARS.remove(id);
+      if (bar != null) bar.removeAll();
    }
 
    private static Player getPlayerDamager(Entity entity) {

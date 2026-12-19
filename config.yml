@@ -189,6 +189,7 @@ config:
   afk_protection_time: 60
   afk_protection_time_command: 10
   combat_log_mode: ANNOUNCE # KILL or ANNOUNCE
+  combat_display: NONE # BOSSBAR, ACTIONBAR, WEAPON_COOLDOWN or NONE
   grace_duration: 30 # minutes; starts with /start
   start_border_size: 2000
   start_border_speed: 60
