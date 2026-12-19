@@ -224,6 +224,7 @@ rules:
   ban_all_tipped_arrows: false
   ban_killing_villagers: false
   infinite_restock: false
+  cooldowns: false
   shield_cooldown: 5
   ender_pearl: 1.0
   wind_charge: 0.5

@@ -136,6 +136,7 @@ public final class ArchiveRuleListener implements Listener {
    @EventHandler
    public void onItemCooldown(PlayerItemCooldownEvent event) {
       var config = SMPCore.getPlugin().getConfig();
+      if (!config.getBoolean("rules.cooldowns", false)) return;
       Material item = event.getType();
       if (item == Material.SHIELD) {
          int seconds = config.getInt("rules.shield_cooldown", 5);

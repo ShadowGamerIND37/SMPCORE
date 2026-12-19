@@ -45,6 +45,7 @@ public final class SettingsMenu implements InventoryHolder, Listener {
       TOGGLES.put(37, "rules.ban_killing_villagers");
       TOGGLES.put(38, "rules.mace_limit");
       TOGGLES.put(39, "rules.infinite_restock");
+      TOGGLES.put(40, "rules.cooldowns");
    }
 
    private final Inventory inventory;
