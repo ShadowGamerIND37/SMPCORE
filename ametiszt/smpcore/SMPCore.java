@@ -4,6 +4,7 @@ import ametiszt.smpCore.Commands.SMPCoreCommand;
 import ametiszt.smpCore.Commands.ArchiveCommands;
 import ametiszt.smpCore.Listeners.CraftItemListener;
 import ametiszt.smpCore.Listeners.ArchiveGameplayListener;
+import ametiszt.smpCore.Listeners.ArchiveRuleListener;
 import ametiszt.smpCore.Listeners.EnchantItemListener;
 import ametiszt.smpCore.Listeners.EntityPickupListener;
 import ametiszt.smpCore.Listeners.EntityResurrectListener;
@@ -31,7 +32,7 @@ public final class SMPCore extends JavaPlugin {
       new Metrics(this, pluginId);
       plugin = this;
 
-      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener(), new ArchiveGameplayListener())) {
+      for(Listener listener : Set.of(new EnchantItemListener(), new ExplosionListener(), new InventoryClickListener(), new PrepareAnvilListener(), new EntityPickupListener(), new PlayerInteractListener(), new EntityResurrectListener(), new PlayerChangedWorldListener(), new CraftItemListener(), new ArchiveGameplayListener(), new ArchiveRuleListener())) {
          Bukkit.getServer().getPluginManager().registerEvents(listener, this);
       }
 

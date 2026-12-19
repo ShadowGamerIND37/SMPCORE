@@ -201,4 +201,29 @@ config:
 rules:
   pvp: true
   combat_system: true
+  ban_mace: false
+  ban_pearls: false
+  ban_crystal_pvp: false
+  ban_tier_2_potions: false
+  ban_netherite: false
+  ban_carts: false
+  ban_bed_bombing: false
+  extra_damage: 0
+  drops: false
+  death_message: null
+  ban_all_tipped_arrows: false
+  shield_cooldown: 5
+  ender_pearl: 1.0
+  wind_charge: 0.5
+  trident: 0.0
+  gap: 0.0
   combat_message: "§cYou are now in combat for §f§l<combat_time>"
+vanish_join_message: "§e<player> joined the game"
+vanish_leave_message: "§e<player> left the game"
+custom_join_sound: ""
+custom_leave_sound: ""
+custom_join_sound_pitch: 1.0
+custom_leave_sound_pitch: 1.0
+dimensions:
+  allow_nether: true
+  allow_end: true
