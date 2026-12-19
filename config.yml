@@ -203,6 +203,7 @@ config:
   start_smp_subtitle: "§7You will not take damage for the next %time% minutes"
   start_smp_message: ""
   start_commands: []
+  whitelisted_commands: []
 rules:
   mace_damage_limiter: 0
   enchant_limit_bypass_items_with_custom_model_data: true

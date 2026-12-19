@@ -20,6 +20,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.projectiles.ProjectileSource;
 
 /** Implements core grace-period and combat-tag behavior from the archive's gameplay settings. */
@@ -120,6 +121,26 @@ public final class ArchiveGameplayListener implements Listener {
          String rendered = tag.replace("<combat_time>", seconds + "s");
          presentCombatTag(attacker, rendered, seconds);
          presentCombatTag(victim, rendered, seconds);
+      }
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onCombatCommand(PlayerCommandPreprocessEvent event) {
+      Long expires = COMBAT_UNTIL.get(event.getPlayer().getUniqueId());
+      if (expires == null || expires <= System.currentTimeMillis()) return;
+      List<String> allowed = SMPCore.getPlugin().getConfig().getStringList("config.whitelisted_commands");
+      if (allowed.isEmpty()) return;
+      String commandLine = event.getMessage().substring(1).trim();
+      if (commandLine.isEmpty()) return;
+      String root = commandLine.split("\\s+", 2)[0].toLowerCase(java.util.Locale.ROOT);
+      int namespace = root.indexOf(':');
+      if (namespace >= 0) root = root.substring(namespace + 1);
+      String commandRoot = root;
+      boolean permitted = allowed.stream().map(String::trim).map(value -> value.startsWith("/") ? value.substring(1) : value)
+         .map(value -> value.toLowerCase(java.util.Locale.ROOT)).anyMatch(value -> value.equals(root));
+      if (!permitted) {
+         event.setCancelled(true);
+         event.getPlayer().sendMessage("§cYou cannot use commands while in combat.");
       }
    }
 
