@@ -46,6 +46,8 @@ public final class SettingsMenu implements InventoryHolder, Listener {
       TOGGLES.put(38, "rules.mace_limit");
       TOGGLES.put(39, "rules.infinite_restock");
       TOGGLES.put(40, "rules.cooldowns");
+      TOGGLES.put(41, "rules.drops");
+      TOGGLES.put(42, "rules.enchant_limit_bypass_items_with_custom_model_data");
    }
 
    private final Inventory inventory;

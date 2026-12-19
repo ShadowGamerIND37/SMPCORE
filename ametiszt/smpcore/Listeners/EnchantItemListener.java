@@ -11,12 +11,16 @@ public class EnchantItemListener implements Listener {
    @EventHandler
    public void onEnchant(EnchantItemEvent event) {
       Map<Enchantment, Integer> enchants = event.getEnchantsToAdd();
+      var meta = event.getItem().getItemMeta();
+      boolean bypassLimits = ametiszt.smpCore.SMPCore.getPlugin().getConfig()
+         .getBoolean("rules.enchant_limit_bypass_items_with_custom_model_data", true)
+         && meta != null && meta.hasCustomModelData();
 
       for (Map.Entry<Enchantment, Integer> entry : enchants.entrySet()) {
          Enchantment enchant = entry.getKey();
          if (Utils.disabledEnchants.contains(enchant)) {
             entry.setValue(0);
-         } else if (Utils.enchantLimits.containsKey(enchant)) {
+         } else if (!bypassLimits && Utils.enchantLimits.containsKey(enchant)) {
             int max = Utils.enchantLimits.get(enchant);
             if (max < entry.getValue()) {
                entry.setValue(max);

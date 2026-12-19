@@ -202,6 +202,7 @@ config:
   start_commands: []
 rules:
   mace_damage_limiter: 0
+  enchant_limit_bypass_items_with_custom_model_data: true
   mace_limit: false
   sharpness: 5
   protection: 4
