@@ -4,6 +4,7 @@ import ametiszt.smpCore.SMPCore;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -20,7 +21,7 @@ import org.bukkit.inventory.ItemStack;
 
 /** Config-driven altar recipes; all altar state is persisted in config.yml. */
 public final class AltarListener implements Listener {
-   private final Map<String, Long> cooldowns = new HashMap<>();
+   private final Map<String, UUID> activeRituals = new HashMap<>();
 
    @EventHandler(ignoreCancelled = true)
    public void onAltarUse(PlayerInteractEvent event) {
@@ -62,11 +63,8 @@ public final class AltarListener implements Listener {
          return;
       }
       String key = id + "@" + locationString(altarLocation);
-      long now = System.currentTimeMillis();
-      long cooldownMs = Math.max(0L, SMPCore.getPlugin().getConfig().getLong("config.ritual_duration", 60L)) * 1000L;
-      Long last = cooldowns.get(key);
-      if (last != null && now - last < cooldownMs) {
-         player.sendMessage("§cThis altar is still recharging.");
+      if (activeRituals.containsKey(key)) {
+         player.sendMessage("§cA ritual is already in progress at this altar.");
          return;
       }
 
@@ -83,30 +81,62 @@ public final class AltarListener implements Listener {
          player.sendMessage("§cThe altar recipe is invalid.");
          return;
       }
-      for (Map.Entry<Material, Integer> required : needs.entrySet()) {
-         if (count(player, required.getKey()) < required.getValue()) {
-            player.sendMessage("§cYou need " + required.getValue() + " " + required.getKey().name().toLowerCase().replace('_', ' ') + ".");
-            return;
-         }
-      }
-
+      if (!hasIngredients(player, needs)) return;
       ItemStack reward = altar.getItemStack("reward");
       if (reward == null || reward.getType().isAir()) {
          player.sendMessage("§cThis altar has no reward configured.");
          return;
       }
+
+      int duration = Math.max(0, Math.min(3600, SMPCore.getPlugin().getConfig().getInt("config.ritual_duration", 60)));
+      if (duration == 0) {
+         finishCraft(player, altar, altarLocation, needs, reward);
+         return;
+      }
+      activeRituals.put(key, player.getUniqueId());
+      player.sendMessage("§eThe ritual has begun. Stay near the altar for " + duration + " seconds.");
+      player.playSound(altarLocation, Sound.BLOCK_BEACON_ACTIVATE, 0.8F, 1.0F);
+      Bukkit.getScheduler().runTaskLater(SMPCore.getPlugin(), () -> {
+         activeRituals.remove(key, player.getUniqueId());
+         if (!player.isOnline()) return;
+         if (!player.getWorld().equals(altarLocation.getWorld())
+            || player.getLocation().distanceSquared(altarLocation.clone().add(0.5, 0.5, 0.5)) > 16) {
+            player.sendMessage("§cThe ritual was interrupted because you moved away.");
+            return;
+         }
+         ConfigurationSection currentAltar = SMPCore.getPlugin().getConfig().getConfigurationSection("altars." + id);
+         if (currentAltar == null || !currentAltar.getBoolean("enabled", true) || !matches(currentAltar, altarLocation)) {
+            player.sendMessage("§cThe ritual was interrupted because the altar is no longer available.");
+            return;
+         }
+         if (!hasIngredients(player, needs)) return;
+         finishCraft(player, currentAltar, altarLocation, needs, reward);
+      }, duration * 20L);
+   }
+
+   private static boolean hasIngredients(Player player, Map<Material, Integer> needs) {
+      for (Map.Entry<Material, Integer> required : needs.entrySet()) {
+         if (count(player, required.getKey()) < required.getValue()) {
+            player.sendMessage("§cYou need " + required.getValue() + " " + required.getKey().name().toLowerCase().replace('_', ' ') + ".");
+            return false;
+         }
+      }
+      return true;
+   }
+
+   private static void finishCraft(Player player, ConfigurationSection altar, Location altarLocation,
+                                   Map<Material, Integer> needs, ItemStack reward) {
       if (altar.getBoolean("consume_materials", true)) {
          needs.forEach((material, amount) -> remove(player, material, amount));
       }
       var overflow = player.getInventory().addItem(reward.clone());
       overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
-      cooldowns.put(key, now);
       String message = altar.getString("message", "§f§l<player> §6crafted §e§l<item>§6!")
          .replace("<player>", player.getName()).replace("<item>", displayName(reward))
-         .replace("<world>", player.getWorld().getName()).replace("<location>", locationString(player.getLocation()));
+         .replace("<world>", player.getWorld().getName()).replace("<location>", locationString(altarLocation));
       Bukkit.broadcastMessage(message);
-      player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 24, 0.5, 0.6, 0.5, 0.02);
-      player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F);
+      player.getWorld().spawnParticle(Particle.END_ROD, altarLocation.clone().add(0.5, 1.0, 0.5), 24, 0.5, 0.6, 0.5, 0.02);
+      player.playSound(altarLocation, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F);
    }
 
    private static boolean matches(ConfigurationSection altar, Location location) {
