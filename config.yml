@@ -192,6 +192,7 @@ config:
   combat_display: NONE # BOSSBAR, ACTIONBAR, WEAPON_COOLDOWN or NONE
   allow_anvils_to_exceed_enchant_limit: false
   grace_duration: 30 # minutes; starts with /start
+  start_steak: 0
   start_border_size: 2000
   start_border_speed: 60
   grace_end_title: "§aGRACE IS OVER!"

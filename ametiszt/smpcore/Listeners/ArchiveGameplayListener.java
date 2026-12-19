@@ -52,9 +52,14 @@ public final class ArchiveGameplayListener implements Listener {
       String startMessage = SMPCore.getPlugin().getConfig().getString("config.start_smp_message", "");
       String startTitle = SMPCore.getPlugin().getConfig().getString("config.start_smp_title", "§aGRACE");
       String startSubtitle = SMPCore.getPlugin().getConfig().getString("config.start_smp_subtitle", "§7Grace is active for %time% minutes").replace("%time%", Integer.toString(minutes));
+      int startSteak = Math.max(0, SMPCore.getPlugin().getConfig().getInt("config.start_steak", 0));
       for (Player player : Bukkit.getOnlinePlayers()) {
          player.sendTitle(startTitle, startSubtitle, 10, 70, 20);
          if (!startMessage.isBlank()) player.sendMessage(startMessage.replace("%time%", Integer.toString(minutes)));
+         if (startSteak > 0) {
+            var overflow = player.getInventory().addItem(new org.bukkit.inventory.ItemStack(Material.COOKED_BEEF, startSteak));
+            overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+         }
       }
       double borderSize = SMPCore.getPlugin().getConfig().getDouble("config.start_border_size", 0.0);
       int borderSeconds = Math.max(0, SMPCore.getPlugin().getConfig().getInt("config.start_border_speed", 60));
