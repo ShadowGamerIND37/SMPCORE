@@ -32,6 +32,8 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
 import io.papermc.paper.event.player.PlayerItemCooldownEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantInventory;
+import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 
@@ -95,6 +97,19 @@ public final class ArchiveRuleListener implements Listener {
    public void onInventoryClick(InventoryClickEvent event) {
       if (!(event.getWhoClicked() instanceof Player)) return;
       if (isBanned(event.getCurrentItem()) || isBanned(event.getCursor())) event.setCancelled(true);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onVillagerTrade(InventoryClickEvent event) {
+      if (!enabled("rules.infinite_restock") || event.getRawSlot() != 2
+         || !(event.getView().getTopInventory() instanceof MerchantInventory inventory)
+         || !(inventory.getMerchant() instanceof org.bukkit.entity.Villager villager)) return;
+      Bukkit.getScheduler().runTask(SMPCore.getPlugin(), () -> {
+         if (!villager.isValid()) return;
+         List<MerchantRecipe> recipes = new ArrayList<>(villager.getRecipes());
+         for (MerchantRecipe recipe : recipes) recipe.setUses(0);
+         villager.setRecipes(recipes);
+      });
    }
 
    @EventHandler(ignoreCancelled = true)
