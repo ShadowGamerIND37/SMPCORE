@@ -27,7 +27,9 @@ public class CraftItemListener implements Listener {
             Bukkit.getScheduler().runTaskLater(SMPCore.getPlugin(), () -> Utils.enforceItemRules(item, player), 1L);
          }
 
-         if (material == Material.MACE && Config.getBoolean("settings.one-mace.enable", false)) {
+         if (material == Material.MACE && !event.isCancelled()
+            && (Config.getBoolean("settings.one-mace.enable", false)
+            || Config.getBoolean("rules.mace_limit", false))) {
             if (Config.getBoolean("settings.one-mace.crafted", false)) {
                player.sendMessage(Messages.getString("messages.already-crafted", "%prefix%§7The only mace has already been crafted."));
                event.setCancelled(true);
@@ -38,6 +40,7 @@ public class CraftItemListener implements Listener {
                }
 
                SMPCore.getPlugin().getConfig().set("settings.one-mace.crafted", true);
+               SMPCore.getPlugin().saveConfig();
                String message = Messages.getString("messages.crafted", "%prefix%§7The only mace has been crafted by %player%");
                String title = Messages.getString("messages.title", "§c§lMace Crafted");
                String subtitle = Messages.getString("messages.subtitle", "§7%player% crafted the Mace");

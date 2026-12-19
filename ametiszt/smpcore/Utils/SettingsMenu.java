@@ -43,6 +43,7 @@ public final class SettingsMenu implements InventoryHolder, Listener {
       TOGGLES.put(35, "rules.hide_killed");
       TOGGLES.put(36, "rules.ban_all_tipped_arrows");
       TOGGLES.put(37, "rules.ban_killing_villagers");
+      TOGGLES.put(38, "rules.mace_limit");
    }
 
    private final Inventory inventory;
