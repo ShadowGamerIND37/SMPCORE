@@ -111,7 +111,7 @@ public final class ArchiveRuleListener implements Listener {
       if (enabled("rules.drops")) {
          Bukkit.getScheduler().runTask(SMPCore.getPlugin(), () -> event.getEntity().getWorld().getEntitiesByClass(Item.class).stream()
             .filter(item -> item.getTicksLived() < 2 && item.getLocation().distanceSquared(event.getEntity().getLocation()) < 16)
-            .forEach(Item::setUnlimitedLifetime));
+            .forEach(item -> item.setUnlimitedLifetime(true)));
       }
    }
 
