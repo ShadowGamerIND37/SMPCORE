@@ -23,6 +23,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -82,6 +83,12 @@ public final class ArchiveRuleListener implements Listener {
          event.setCancelled(true);
          event.getPlayer().sendMessage("§cNetherite items are disabled by the server.");
       }
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onProjectileLaunch(ProjectileLaunchEvent event) {
+      if (!enabled("rules.ban_all_tipped_arrows") || !(event.getEntity() instanceof Arrow arrow)) return;
+      if (arrow.getBasePotionType() != null || !arrow.getCustomEffects().isEmpty()) event.setCancelled(true);
    }
 
    @EventHandler(ignoreCancelled = true)
