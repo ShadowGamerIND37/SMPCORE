@@ -21,6 +21,8 @@ import org.bukkit.inventory.ItemStack;
 
 /** Config-driven altar recipes; all altar state is persisted in config.yml. */
 public final class AltarListener implements Listener {
+   private record IngredientKey(Material material, int customModelData) {}
+
    private final Map<String, UUID> activeRituals = new HashMap<>();
 
    @EventHandler(ignoreCancelled = true)
@@ -68,14 +70,15 @@ public final class AltarListener implements Listener {
          return;
       }
 
-      Map<Material, Integer> needs = new HashMap<>();
+      Map<IngredientKey, Integer> needs = new HashMap<>();
       for (Map<?, ?> ingredient : ingredients) {
          Object rawMaterial = ingredient.get("material");
          if (rawMaterial == null) continue;
          Material material = Material.matchMaterial(rawMaterial.toString());
          int amount = ingredient.get("amount") instanceof Number number ? number.intValue() : 1;
-         if (material == null || amount < 1) continue;
-         needs.merge(material, amount, Integer::sum);
+         int modelData = ingredient.get("custom_model_data") instanceof Number number ? number.intValue() : 0;
+         if (material == null || amount < 1 || modelData < 0) continue;
+         needs.merge(new IngredientKey(material, modelData), amount, Integer::sum);
       }
       if (needs.isEmpty()) {
          player.sendMessage("§cThe altar recipe is invalid.");
@@ -114,10 +117,12 @@ public final class AltarListener implements Listener {
       }, duration * 20L);
    }
 
-   private static boolean hasIngredients(Player player, Map<Material, Integer> needs) {
-      for (Map.Entry<Material, Integer> required : needs.entrySet()) {
-         if (count(player, required.getKey()) < required.getValue()) {
-            player.sendMessage("§cYou need " + required.getValue() + " " + required.getKey().name().toLowerCase().replace('_', ' ') + ".");
+   private static boolean hasIngredients(Player player, Map<IngredientKey, Integer> needs) {
+      for (Map.Entry<IngredientKey, Integer> required : needs.entrySet()) {
+         IngredientKey key = required.getKey();
+         if (count(player, key) < required.getValue()) {
+            player.sendMessage("§cYou need " + required.getValue() + " " + key.material().name().toLowerCase().replace('_', ' ')
+               + (key.customModelData() > 0 ? " (custom model data " + key.customModelData() + ")" : "") + ".");
             return false;
          }
       }
@@ -125,9 +130,9 @@ public final class AltarListener implements Listener {
    }
 
    private static void finishCraft(Player player, ConfigurationSection altar, Location altarLocation,
-                                   Map<Material, Integer> needs, ItemStack reward) {
+                                   Map<IngredientKey, Integer> needs, ItemStack reward) {
       if (altar.getBoolean("consume_materials", true)) {
-         needs.forEach((material, amount) -> remove(player, material, amount));
+         needs.forEach((key, amount) -> remove(player, key, amount));
       }
       var overflow = player.getInventory().addItem(reward.clone());
       overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
@@ -147,23 +152,30 @@ public final class AltarListener implements Listener {
          && altar.getInt("location.z") == location.getBlockZ();
    }
 
-   private static int count(Player player, Material material) {
+   private static int count(Player player, IngredientKey key) {
       int total = 0;
       for (ItemStack item : player.getInventory().getStorageContents()) {
-         if (item != null && item.getType() == material) total += item.getAmount();
+         if (matchesIngredient(item, key)) total += item.getAmount();
       }
       return total;
    }
 
-   private static void remove(Player player, Material material, int amount) {
+   private static void remove(Player player, IngredientKey key, int amount) {
       for (int slot = 0; slot < player.getInventory().getStorageContents().length && amount > 0; slot++) {
          ItemStack item = player.getInventory().getItem(slot);
-         if (item == null || item.getType() != material) continue;
+         if (!matchesIngredient(item, key)) continue;
          int removed = Math.min(amount, item.getAmount());
          item.setAmount(item.getAmount() - removed);
          amount -= removed;
          if (item.getAmount() <= 0) player.getInventory().setItem(slot, null);
       }
+   }
+
+   private static boolean matchesIngredient(ItemStack item, IngredientKey key) {
+      if (item == null || item.getType() != key.material()) return false;
+      if (key.customModelData() == 0) return true;
+      return item.hasItemMeta() && item.getItemMeta().hasCustomModelData()
+         && item.getItemMeta().getCustomModelData() == key.customModelData();
    }
 
    private static String locationString(Location location) {

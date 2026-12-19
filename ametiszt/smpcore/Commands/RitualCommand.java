@@ -82,8 +82,8 @@ public final class RitualCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§aSaved the held item as altar '" + id + "' reward.");
          }
          case "ingredient" -> {
-            if (args.length != 4) {
-               sender.sendMessage("§cUsage: /ritual ingredient <id> <material> <amount>");
+            if (args.length != 4 && args.length != 5) {
+               sender.sendMessage("§cUsage: /ritual ingredient <id> <material> <amount> [custom_model_data]");
                return true;
             }
             if (!config.contains(path)) {
@@ -92,22 +92,25 @@ public final class RitualCommand implements CommandExecutor, TabCompleter {
             }
             Material material = Material.matchMaterial(args[2]);
             int amount;
+            int customModelData = 0;
             try {
                amount = Integer.parseInt(args[3]);
+               if (args.length == 5) customModelData = Integer.parseInt(args[4]);
             } catch (NumberFormatException exception) {
                sender.sendMessage("§cAmount must be a positive whole number.");
                return true;
             }
-            if (material == null || material.isAir() || amount < 1 || amount > 2304) {
-               sender.sendMessage("§cUse a valid item material and an amount from 1 to 2304.");
+            if (material == null || material.isAir() || amount < 1 || amount > 2304 || customModelData < 0) {
+               sender.sendMessage("§cUse a valid item, an amount from 1 to 2304, and a non-negative custom model data value.");
                return true;
             }
             List<?> old = config.getList(path + ".recipe.ingredients", List.of());
             List<Object> ingredients = new ArrayList<>(old);
-            ingredients.add(java.util.Map.of("material", material.name(), "amount", amount));
+            ingredients.add(java.util.Map.of("material", material.name(), "amount", amount, "custom_model_data", customModelData));
             config.set(path + ".recipe.ingredients", ingredients);
             SMPCore.getPlugin().saveConfig();
-            sender.sendMessage("§aAdded requirement: " + amount + " " + material.name() + ".");
+            sender.sendMessage("§aAdded requirement: " + amount + " " + material.name()
+               + (customModelData > 0 ? " with custom model data " + customModelData : "") + ".");
          }
          case "delete" -> {
             if (!config.contains(path)) {
