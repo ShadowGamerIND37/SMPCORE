@@ -256,3 +256,4 @@ death_sound_pitch: 1.0
 easy_recipes:
   easy_gaps: false
   easy_cobwebs: false
+whitelist: []

@@ -81,7 +81,7 @@ commands:
     permission: smpcore.setrespawnspawn
   whitelistplus:
     description: Add or remove a player from the server whitelist.
-    usage: /whitelistplus <add|remove> <player>
+    usage: /whitelistplus <start|stop>
     permission: smpcore.whitelistplus
 permissions:
   smpcore.admin:

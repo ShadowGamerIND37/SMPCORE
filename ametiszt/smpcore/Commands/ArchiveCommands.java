@@ -265,12 +265,22 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
             return true;
          }
          case "whitelistplus" -> {
-            if (args.length != 2) return usage(sender, "/whitelistplus <add|remove> <player>");
-            boolean add = args[0].equalsIgnoreCase("add");
-            if (!add && !args[0].equalsIgnoreCase("remove")) return usage(sender, "/whitelistplus <add|remove> <player>");
-            org.bukkit.OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-            target.setWhitelisted(add);
-            sender.sendMessage("§a" + (add ? "Added " : "Removed ") + target.getName() + (add ? " to" : " from") + " the whitelist.");
+            if (args.length != 1) return usage(sender, "/whitelistplus <start|stop>");
+            if (args[0].equalsIgnoreCase("start")) {
+               List<String> names = SMPCore.getPlugin().getConfig().getStringList("whitelist");
+               if (names.isEmpty()) {
+                  sender.sendMessage("§cAdd player names to the whitelist list in config.yml first.");
+                  return true;
+               }
+               for (String playerName : names) Bukkit.getOfflinePlayer(playerName).setWhitelisted(true);
+               Bukkit.setWhitelist(true);
+               sender.sendMessage("§aThe configured whitelist is now active.");
+            } else if (args[0].equalsIgnoreCase("stop")) {
+               for (org.bukkit.OfflinePlayer player : Bukkit.getWhitelistedPlayers()) player.setWhitelisted(false);
+               sender.sendMessage("§eAll player whitelist entries have been cleared.");
+            } else {
+               return usage(sender, "/whitelistplus <start|stop>");
+            }
             return true;
          }
          default -> {
@@ -292,7 +302,7 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
          return Bukkit.getWorlds().stream().map(World::getName)
             .filter(world -> world.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
       }
-      if (name.equals("whitelistplus") && args.length == 1) return List.of("add", "remove");
+      if (name.equals("whitelistplus") && args.length == 1) return List.of("start", "stop");
       return List.of();
    }
 
