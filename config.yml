@@ -231,6 +231,9 @@ rules:
   arrow_damage_limiter: 0
   fall_damage_limiter: 0
   combat_message: "§cYou are now in combat for §f§l<combat_time>"
+  broadcast_message: "§6[SMPCore] §f<message>"
+  reply_message_format_sender: "§d[You -> <target>] §f<message>"
+  reply_message_format_receiver: "§d[<player> -> Me] §f<message>"
 vanish_join_message: "§e<player> joined the game"
 vanish_leave_message: "§e<player> left the game"
 custom_join_sound: ""

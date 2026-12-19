@@ -192,7 +192,8 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
          case "sbroadcast" -> {
             if (args.length == 0) return usage(sender, "/sbroadcast <message>");
             String message = String.join(" ", args);
-            Bukkit.broadcastMessage("§6[SMPCore] §f" + message);
+            String format = SMPCore.getPlugin().getConfig().getString("rules.broadcast_message", "§6[SMPCore] §f<message>");
+            Bukkit.broadcastMessage(format.replace("<message>", message));
             return true;
          }
          case "msg" -> {
@@ -348,8 +349,11 @@ public final class ArchiveCommands implements CommandExecutor, TabCompleter, Lis
    private static final java.util.Map<java.util.UUID, java.util.UUID> LAST_TARGETS = new java.util.HashMap<>();
 
    private static void sendPrivateMessage(CommandSender sender, Player recipient, String text) {
-      recipient.sendMessage("§d[" + sender.getName() + " -> you] §f" + text);
-      sender.sendMessage("§d[You -> " + recipient.getName() + "] §f" + text);
+      var config = SMPCore.getPlugin().getConfig();
+      String toSender = config.getString("rules.reply_message_format_sender", "§d[You -> <target>] §f<message>");
+      String toReceiver = config.getString("rules.reply_message_format_receiver", "§d[<player> -> Me] §f<message>");
+      recipient.sendMessage(toReceiver.replace("<player>", sender.getName()).replace("<message>", text));
+      sender.sendMessage(toSender.replace("<target>", recipient.getName()).replace("<message>", text));
       LAST_TARGETS.put(recipient.getUniqueId(), sender instanceof Player player ? player.getUniqueId() : CONSOLE_ID);
       if (sender instanceof Player player) LAST_TARGETS.put(player.getUniqueId(), recipient.getUniqueId());
    }
