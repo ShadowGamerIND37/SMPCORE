@@ -1,6 +1,7 @@
 package ametiszt.smpCore.Listeners;
 
 import ametiszt.smpCore.SMPCore;
+import ametiszt.smpCore.Utils.Utils;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -31,6 +32,11 @@ import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.FurnaceSmeltEvent;
+import org.bukkit.event.inventory.BrewEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -139,7 +145,41 @@ public final class ArchiveRuleListener implements Listener {
    @EventHandler(ignoreCancelled = true)
    public void onInventoryClick(InventoryClickEvent event) {
       if (!(event.getWhoClicked() instanceof Player)) return;
-      if (isBanned(event.getCurrentItem()) || isBanned(event.getCursor())) event.setCancelled(true);
+      if (isDisabled(event.getCurrentItem()) || isDisabled(event.getCursor())) event.setCancelled(true);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onInventoryDrag(InventoryDragEvent event) {
+      if (event.getNewItems().values().stream().anyMatch(ArchiveRuleListener::isDisabled)) event.setCancelled(true);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onBrew(BrewEvent event) {
+      if (event.getResults().stream().anyMatch(stack ->
+         (enabled("rules.ban_tier_2_potions") && isStrongPotion(stack)) || isDisabledPotion(stack))) {
+         event.setCancelled(true);
+      }
+   }
+
+   private static boolean isDisabledPotion(ItemStack stack) {
+      if (stack == null || !(stack.getItemMeta() instanceof PotionMeta meta)) return false;
+      PotionType type = meta.getBasePotionType();
+      return type != null && Utils.disabledPotions.contains(type);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onSmelt(FurnaceSmeltEvent event) {
+      if (isDisabled(event.getResult())) event.setCancelled(true);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onInventoryMove(InventoryMoveItemEvent event) {
+      if (isDisabled(event.getItem())) event.setCancelled(true);
+   }
+
+   @EventHandler(ignoreCancelled = true)
+   public void onDrop(PlayerDropItemEvent event) {
+      if (isDisabled(event.getItemDrop().getItemStack())) event.setCancelled(true);
    }
 
    @EventHandler(ignoreCancelled = true)
@@ -157,7 +197,7 @@ public final class ArchiveRuleListener implements Listener {
 
    @EventHandler(ignoreCancelled = true)
    public void onPickup(EntityPickupItemEvent event) {
-      if (event.getEntity() instanceof Player && isBanned(event.getItem().getItemStack())) event.setCancelled(true);
+      if (event.getEntity() instanceof Player && isDisabled(event.getItem().getItemStack())) event.setCancelled(true);
    }
 
    @EventHandler(ignoreCancelled = true)
@@ -370,6 +410,10 @@ public final class ArchiveRuleListener implements Listener {
       if (banned.stream().anyMatch(value -> value.equalsIgnoreCase("ALL"))) return true;
       if (baseType != null && banned.stream().anyMatch(value -> value.equalsIgnoreCase(baseType))) return true;
       return customEffects.stream().anyMatch(effect -> banned.stream().anyMatch(value -> value.equalsIgnoreCase(effect)));
+   }
+
+   private static boolean isDisabled(ItemStack stack) {
+      return isBanned(stack) || (stack != null && !stack.getType().isAir() && Utils.disabledItem.contains(stack.getType()));
    }
 
    private static boolean isBanned(ItemStack stack) {
